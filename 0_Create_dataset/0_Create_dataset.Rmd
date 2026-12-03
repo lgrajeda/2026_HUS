@@ -15,6 +15,9 @@ library(readxl)
 library(sf)
 library(psych)
 library(gtools)
+
+`%notin%` <- function(x,y) !(x %in% y)
+
 if (!require("RMySQL"))    {install.packages("RMySQL");   library("RMySQL")}
 source(here("MySQL_Login_Credentials.R"))
 ```
@@ -421,10 +424,12 @@ P15Sel <- P15 %>%
 PSel <- rbind(P1Sel, P2Sel, P3Sel, P4Sel, P5Sel, P6Sel, P7Sel, P8Sel, P9Sel, P10Sel, P11Sel, P12Sel, P13Sel, P14Sel, P15Sel)
 
 PTam <- PSel %>%
-   dplyr::filter(participacioninvita==1)
+  mutate(participacioninvita = as.numeric(participacioninvita),
+         fechaintento1 = ymd_hm(fechaintento1)) |> 
+  dplyr::filter(participacioninvita==1)
 
 
-remove(P1Sel, P2Sel, P3Sel, P4Sel, P5Sel, P6Sel, P7Sel, P8Sel, P9Sel, P10Sel, P11Sel, P12Sel, P13Sel, P14Sel, P15Sel)
+#remove(P1Sel, P2Sel, P3Sel, P4Sel, P5Sel, P6Sel, P7Sel, P8Sel, P9Sel, P10Sel, P11Sel, P12Sel, P13Sel, P14Sel, P15Sel)
 ```
 
 
@@ -439,9 +444,7 @@ Cambiar variables
  PTam$elegiblefebril7 <- replace(PTam$elegiblefebril7, which(PTam$elegiblefebril7==2),0)
  PTam$elegiblediarrea7 <- replace(PTam$elegiblediarrea7, which(PTam$elegiblediarrea7==2),0)
  PTam$elegibleili7 <- replace(PTam$elegibleili7, which(PTam$elegibleili7==2),0)
- #PTam$elegibleneumonia7 <- replace(PTam$elegibleneumonia7, which(PTam$elegibleneumonia7==2),0)
  
- PTam$fechaintento1 <- ymd_hm(PTam$fechaintento1)
 ```
 
 
@@ -544,6 +547,8 @@ Edad<- hogaresVis %>%
             between(edadnum,45,64) ~ "45-64",
             edadnum>64 ~ ">=65"))) %>%
    select(-edad)
+
+Edad
 ```
 
 ```{r}
@@ -1195,7 +1200,13 @@ PTam <- PTam %>%
           Period = case_when(
             project=="AMR" & COVID == "Before" ~ "Before COVID - All ages",
             project=="AMR" & COVID == "During" ~ "During COVID - All ages",
-            project=="WT" & COVID == "During" ~ "During COVID - <15 years")) 
+            project=="WT" & COVID == "During" ~ "During COVID - <15 years"),
+          
+          # Reviwer 1 ask to compare the same months.
+          Period2 = case_when(
+            between(fechaintento1, as.Date("2019-11-01"), as.Date("2020-03-31")) ~ "Before COVID - All ages",
+            between(fechaintento1, as.Date("2021-11-01"), as.Date("2022-03-31")) ~ "During COVID - <15 years",
+            TRUE ~ NA_character_)) 
 ```
 
 
@@ -1265,6 +1276,29 @@ Parece que si, en promedio cada cluster tiene 40 miembros distribuidos en varios
 ```
 
 
+Cuales son los clusters que se excluyeron
+
+```{r}
+ClustersExcluidos<-PTam |> 
+  filter(Period != "Before COVID - All ages" & Period != "During COVID - <15 years") |> 
+  filter(cluster != "A019" & cluster != "A029" & cluster != "A040" & cluster != "A091" & cluster != "A110" ) |> 
+  select(cluster, Period) |> 
+  distinct(cluster) |> t() |> as.character()
+
+ClustersExcluidos
+
+
+PTam |> filter(cluster %in% c(ClustersExcluidos)) |> select(cluster, fechaintento1, Period)
+```
+
+Cuantos cluster se visitaron en cada periodo
+```{r}
+# # Quitar cluster visitados que corresponden a la pandemia
+#clustersVis <- clustersVis %>%
+#   filter(id_record %notin% c(ClustersExcluidos)) |> 
+#  filter()
+
+```
 
 
 
@@ -1368,14 +1402,15 @@ PTam %>% filter(id_record=="A148-011") %>%
 
 CHECK: Cuales fueron las razones para no consentir
 
-A las personas que estban enfermas el dia de la entrevista no se les ofrecio consentimiento.
+A las personas que estaban enfermas el dia de la entrevista no se les ofrecio consentimiento. por tanto no tiene informacion sobre busqueda de atencion.
 ```{r}
 PTam %>% 
   filter(Period == "Before COVID - All ages" | Period=="During COVID - <15 years") %>% 
   filter(elegiblefebril==1 | elegiblediarrea==1 | elegibleili==1 | elegibleneumonia==1) %>% 
   group_by(Period) %>% 
-  count(consentimientorecibio, enfermedadaun)
-  
+  count(consentimientorecibio, enfermedadaun, buscoayuda)
+
+
 ```
 
 
@@ -1419,6 +1454,33 @@ PTam %>%
 
 # 5. Establecer pesos para PTam 
 
+
+```{r}
+PTam_original <-PTam
+PTam<-PTam_original
+
+PTam_OnlyFirst <- PTam %>%
+  arrange(id_record, fechaintento1) |> 
+  distinct(id_record, .keep_all = T)
+
+# hogaresVis_original <- hogaresVis
+# 
+# 
+# # Quitar hogares visitados que corresponden a la pandemia
+# HogaresExcluidos<-PTam_original |> 
+#   filter(Period != "Before COVID - All ages" & Period != "During COVID - <15 years") |> 
+#   select(id_record) |> t() |> as.character()
+# 
+# hogaresVis <- hogaresVis |> 
+#   filter(id_record %notin% c(HogaresExcluidos))
+# 
+# 
+# # Quitar indiduos visitados que corresponden a la pandemia
+# PTam <- PTam |> 
+#   filter(Period == "Before COVID - All ages" | Period == "During COVID - <15 years") 
+```
+
+
 ## + Cluster selection
 
 ```{r}
@@ -1448,10 +1510,33 @@ PTam <- PTam %>%
   mutate(ClusterSelectionWeight = ((Gk_total_pop/ gik_psu_pop) /nk_psu_sel))
 
 
+PTam_OnlyFirst <- PTam_OnlyFirst %>% 
+  mutate(Gk_total_pop = Gk_total_pop) %>%
+  merge(gk, by.x = "cluster", by.y="IDCluster", all.x = T) %>%
+  mutate(nk_psu_sel = nk_psu_sel) %>%
+  mutate(ClusterSelectionWeight = ((Gk_total_pop/ gik_psu_pop) /nk_psu_sel))
+
 
 # Ver
 PTam %>% select(cluster, Gk_total_pop, gik_psu_pop, nk_psu_sel, ClusterSelectionWeight)
+PTam_OnlyFirst %>% select(cluster, Gk_total_pop, gik_psu_pop, nk_psu_sel, ClusterSelectionWeight)
+
 ```
+
+```{r}
+PTam |> 
+  #filter(Period == "Before COVID - All ages" | Period == "During COVID - <15 years") |> 
+  summarise(n = n(),
+            mean = mean(ClusterSelectionWeight),
+            sd = sd(ClusterSelectionWeight))
+
+PTam_OnlyFirst |> 
+  #filter(Period == "Before COVID - All ages" | Period == "During COVID - <15 years") |> 
+  summarise(n = n(),
+            mean = mean(ClusterSelectionWeight),
+            sd = sd(ClusterSelectionWeight))
+```
+
 
 Si en total el area de captacion tiene 563686.5 personas y en cada cluster hay en promedio 40 personas, entonces deben existir 14092.15 clusters. Nosotros visitamos 230 clusters diferentes en AMR. El inverso de la probabilidad de seleccionar el cluster (es decir el peso) es aproximadamente 14092.15/230 = 61.27022. Durante todo el proyecto visitamos 446 clusters, el peso es aproximadamente 14092.15/446 = 32.
 
@@ -1485,9 +1570,19 @@ PTam <- PTam %>%
   mutate(mik_house_sel = mik_house_sel,
          HouseholdSelectionWeight = Mik_house_total/mik_house_sel) 
 
+PTam_OnlyFirst <- PTam_OnlyFirst %>% 
+  merge(Mk, by = "cluster", all.x = T) %>% 
+  merge(mk, by = "cluster", all.x = T) %>%
+  mutate(mik_house_sel = mik_house_sel,
+         HouseholdSelectionWeight = Mik_house_total/mik_house_sel) 
+
+
 # ver
-PTam %>% select(cluster, id_record, Mik_house_total, mik_house_sel, HouseholdSelectionWeight)
+PTam %>% select(cluster, IDPersona, Mik_house_total, mik_house_sel, HouseholdSelectionWeight)
+PTam_OnlyFirst %>% select(cluster, IDPersona, Mik_house_total, mik_house_sel, HouseholdSelectionWeight)
 ```
+
+
 
 ## + Individual selection
 
@@ -1498,6 +1593,21 @@ Uk <- hogaresVis %>%
   #mutate(NCluster = as.numeric(substr(id_record,2,4))) %>%
   #dplyr::filter(NCluster <= 230) %>%
   dplyr::filter(participa==1) %>%
+  mutate(edadp1 = as.numeric(edadp1),
+         edadp2 = as.numeric(edadp2),
+         edadp3 = as.numeric(edadp3),
+         edadp4 = as.numeric(edadp4),
+         edadp5 = as.numeric(edadp5),
+         edadp6 = as.numeric(edadp6),
+         edadp7 = as.numeric(edadp7),
+         edadp8 = as.numeric(edadp8),
+         edadp9 = as.numeric(edadp9),
+         edadp10 = as.numeric(edadp10),
+         edadp11 = as.numeric(edadp11),
+         edadp12 = as.numeric(edadp12),
+         edadp13 = as.numeric(edadp13),
+         edadp14 = as.numeric(edadp14),
+         edadp15 = as.numeric(edadp15)) |> 
   mutate(
     HayP1 = case_when(
        project=="AMR" ~ ifelse(!is.na(nombrep1),1,0),
@@ -1548,7 +1658,7 @@ Uk <- hogaresVis %>%
   mutate(Uijk_ind_total = rowSums(.[,-1])) %>%
   select(id_record, (Uijk_ind_total))
 
-head(Uk)
+Uk 
 
 # uijk is the number of selected individuals enumerated in household j, PSU i and stratum k
 uk <- PSel %>%
@@ -1563,9 +1673,32 @@ PTam <- PTam %>%
   merge(uk, by = "id_record", all.x = T) %>%
   mutate(IndividualSelectionWeight = Uijk_ind_total/uijk_ind_sel) 
 
+PTam_OnlyFirst <- PTam_OnlyFirst %>% 
+  merge(Uk, by = "id_record", all.x = T) %>% 
+  merge(uk, by = "id_record", all.x = T) %>%
+  mutate(IndividualSelectionWeight = Uijk_ind_total/uijk_ind_sel) 
 
-PTam %>% select(id_record, Uijk_ind_total, uijk_ind_sel, IndividualSelectionWeight)
+
+PTam %>% select(id_record, Uijk_ind_total, uijk_ind_sel, IndividualSelectionWeight) |> arrange(IndividualSelectionWeight)
+PTam_OnlyFirst %>% select(id_record, Uijk_ind_total, uijk_ind_sel, IndividualSelectionWeight) |> arrange(IndividualSelectionWeight)
 ```
+
+```{r}
+hogaresVis |> filter(id_record=="A010-008") |> select(Periodo,  edadp1, edadp2, edadp3, edadp4, edadp5, edadp6, edadp7, edadp8, edadp9)
+PSel |> filter(id_record=="A010-008")
+PTam |> filter(id_record=="A010-008") |> select(id_record, Period, fechaintento1, edadnum, consentimientorecibio, 
+                                                elegibleneumonia,
+                                                elegibleili, elegiblediarrea, elegiblefebril, buscoayuda,
+                                                Uijk_ind_total, uijk_ind_sel, IndividualSelectionWeight) |> arrange(fechaintento1)
+
+PTam_OnlyFirst |> filter(id_record=="A010-008") |> select(id_record, Period, fechaintento1, edadnum, consentimientorecibio, 
+                                                elegibleneumonia,
+                                                elegibleili, elegiblediarrea, elegiblefebril, buscoayuda,
+                                                Uijk_ind_total, uijk_ind_sel, IndividualSelectionWeight) |> arrange(fechaintento1)
+
+```
+
+
 
 ## + Cluster response
 
@@ -1583,7 +1716,12 @@ PTam <- PTam %>%
   mutate(nkx_PSU_enr = nkx_PSU_enr) %>%
   mutate(ClusterResponseWeight = nk_psu_sel/nkx_PSU_enr)
 
+PTam_OnlyFirst <- PTam_OnlyFirst %>%
+  mutate(nkx_PSU_enr = nkx_PSU_enr) %>%
+  mutate(ClusterResponseWeight = nk_psu_sel/nkx_PSU_enr)
+
 PTam %>% select(cluster, nk_psu_sel, nkx_PSU_enr, ClusterResponseWeight)
+PTam_OnlyFirst %>% select(cluster, nk_psu_sel, nkx_PSU_enr, ClusterResponseWeight)
 ```
 
 
@@ -1606,9 +1744,17 @@ mkx
 PTam <- PTam %>% 
   merge(mkx, by="cluster") %>%
   mutate(HouseResponseWeight = mik_house_sel/mikx_house_enr) 
+
+PTam_OnlyFirst <- PTam_OnlyFirst %>% 
+  merge(mkx, by="cluster") %>%
+  mutate(HouseResponseWeight = mik_house_sel/mikx_house_enr) 
   
 PTam %>% count(cluster, id_record, mik_house_sel, mikx_house_enr, HouseResponseWeight)
+PTam_OnlyFirst %>% count(cluster, id_record, mik_house_sel, mikx_house_enr, HouseResponseWeight)
 ```
+
+
+
 
 ## + Individual Response
 
@@ -1616,24 +1762,75 @@ Peso de respuesta por individuo
 ```{r}
 #uijk is the number of selected persons in household j, PSUi and statum k
 PTam$uijk_ind_sel
+PTam_OnlyFirst$uijk_ind_sel
 
 # mikx is the number of found and responded individuals in household j, PSUi and statum k
-uijkx <- PTam %>%
+uijkx_1 <- PTam %>%
   group_by(id_record) %>%
   count() %>%
   dplyr::rename("uijkx_ind_enr"=n)
-uijkx
+uijkx_1 |> arrange(desc(uijkx_ind_enr))
+
+uijkx_2 <- PTam_OnlyFirst %>%
+  group_by(id_record) %>%
+  count() %>%
+  dplyr::rename("uijkx_ind_enr"=n)
+uijkx_2 |> arrange(desc(uijkx_ind_enr))
+
 
 PTam <- PTam %>% 
-  merge(uijkx, by="id_record") %>%
+  merge(uijkx_1, by="id_record") %>%
+  mutate(IndividualResponseWeight = uijk_ind_sel/uijkx_ind_enr) 
+
+PTam_OnlyFirst <- PTam_OnlyFirst %>% 
+  merge(uijkx_2, by="id_record") %>%
   mutate(IndividualResponseWeight = uijk_ind_sel/uijkx_ind_enr) 
 
   
-PTam %>% select(id_record, uijk_ind_sel, uijkx_ind_enr, IndividualResponseWeight)
+PTam %>% select(id_record, Uijk_ind_total, uijk_ind_sel, uijkx_ind_enr, IndividualResponseWeight) |> arrange(desc(uijkx_ind_enr))
+PTam_OnlyFirst %>% select(id_record, Uijk_ind_total, uijk_ind_sel, uijkx_ind_enr, IndividualResponseWeight) |> arrange(desc(uijkx_ind_enr))
+
 ```
 
 
+```{r}
+hogaresVis |> filter(id_record=="A148-011") |> select(Periodo,  edadp1, edadp2, edadp3, edadp4, edadp5, edadp6, edadp7, edadp8, edadp9)
+PSel |> filter(id_record=="A148-011")
+PTam |> filter(id_record=="A148-011") |> 
+  select(id_record, Period, edadnum, elegibleneumonia,
+         elegibleili, elegiblediarrea, elegiblefebril, enfermedadaun, consentimientorecibio, buscoayuda, fechaintento1,
+         Uijk_ind_total, uijk_ind_sel, uijkx_ind_enr, IndividualResponseWeight) |> 
+  arrange(fechaintento1)
 
+PTam_OnlyFirst |> filter(id_record=="A148-011") |> 
+  select(id_record, Period, edadnum, elegibleneumonia,
+         elegibleili, elegiblediarrea, elegiblefebril, enfermedadaun, consentimientorecibio, buscoayuda, fechaintento1,
+         Uijk_ind_total, uijk_ind_sel, uijkx_ind_enr, IndividualResponseWeight) |> 
+  arrange(fechaintento1)
+```
+
+```{r}
+hogaresVis |> filter(id_record=="A323-003") |> select(Periodo,  edadp1, edadp2, edadp3, edadp4, edadp5, edadp6, edadp7, edadp8, edadp9)
+PSel |> filter(id_record=="A323-003")
+PTam |> filter(id_record=="A323-003") |> 
+  select(id_record, Period, edadnum, elegibleneumonia,
+         elegibleili, elegiblediarrea, elegiblefebril, enfermedadaun, consentimientorecibio, buscoayuda, fechaintento1,
+         Uijk_ind_total, uijk_ind_sel, uijkx_ind_enr, IndividualResponseWeight) |> 
+  arrange(fechaintento1)
+
+PTam_OnlyFirst |> filter(id_record=="A323-003") |> 
+  select(id_record, Period, edadnum, elegibleneumonia,
+         elegibleili, elegiblediarrea, elegiblefebril, enfermedadaun, consentimientorecibio, buscoayuda, fechaintento1,
+         Uijk_ind_total, uijk_ind_sel, uijkx_ind_enr, IndividualResponseWeight) |> 
+  arrange(fechaintento1)
+```
+```{r}
+PTam |> filter(id_record=="A040-007") |> 
+  select(id_record, Period, edadnum, elegibleneumonia,
+         elegibleili, elegiblediarrea, elegiblefebril, enfermedadaun, consentimientorecibio, buscoayuda, fechaintento1,
+         Uijk_ind_total, uijk_ind_sel, uijkx_ind_enr, IndividualResponseWeight) |> 
+  arrange(fechaintento1)
+```
 
 
 
@@ -1673,6 +1870,14 @@ PTam <-   PTam %>%
          WeightInd = IndividualSelectionWeight*IndividualResponseWeight,
          Weight = WeightCluster*WeightHouse*WeightInd) 
 
+PTam_OnlyFirst <-   PTam_OnlyFirst %>% 
+  merge(NumClusters, by="cluster") %>% 
+  merge(NumHouseholds, by="id_record") %>% 
+  rowwise() %>% 
+  mutate(WeightCluster = ClusterSelectionWeight*ClusterResponseWeight,
+         WeightHouse = HouseholdSelectionWeight*HouseResponseWeight,
+         WeightInd = IndividualSelectionWeight*IndividualResponseWeight,
+         Weight = WeightCluster*WeightHouse*WeightInd) 
 
 ```
 
@@ -1683,9 +1888,34 @@ PTam %>%
   select(cluster,id_record,IDPersona, 
          Gk_total_pop, gik_psu_pop, nk_psu_sel, ClusterSelectionWeight,
          nk_psu_sel, nkx_PSU_enr, ClusterResponseWeight, 
-         n, WeightCluster)
+         WeightCluster)
 
-sum(PTam$WeightCluster)
+
+
+PTam |>
+  filter(Period2=="Before COVID - All ages") |> 
+  ungroup() |> 
+  summarise(n = n(),
+            Sel_mean = round(mean(ClusterSelectionWeight),2),
+            Sel_sd = round(sd(ClusterSelectionWeight),2),
+            Res_mean = round(mean(ClusterResponseWeight),2),
+            Res_sd = round(sd(ClusterResponseWeight),2),
+            Overall_mean = round(mean(WeightCluster),2),
+            Overall_sd = round(sd(WeightCluster),2))
+
+
+PTam |>
+  filter(Period2=="During COVID - <15 years") |> 
+  ungroup() |> 
+  summarise(n = n(),
+            Sel_mean = round(mean(ClusterSelectionWeight),2),
+            Sel_sd = round(sd(ClusterSelectionWeight),2),
+            Res_mean = round(mean(ClusterResponseWeight),2),
+            Res_sd = round(sd(ClusterResponseWeight),2),
+            Overall_mean = round(mean(WeightCluster),2),
+            Overall_sd = round(sd(WeightCluster),2))
+
+
 ```
 
 
@@ -1695,12 +1925,30 @@ PTam %>%
   select(cluster,id_record,IDPersona,
          Mik_house_total, mik_house_sel, HouseholdSelectionWeight,
          mik_house_sel, mikx_house_enr, HouseResponseWeight, WeightHouse)
-sum(PTam$WeightHouse)
 
-```
 
-```{r}
-hist(PTam$mikx_house_enr)
+PTam |>
+  filter(Period2=="Before COVID - All ages") |> 
+  ungroup() |> 
+  summarise(n = n(),
+            Sel_mean = round(mean(HouseholdSelectionWeight),2),
+            Sel_sd = round(sd(HouseholdSelectionWeight),2),
+            Res_mean = round(mean(HouseResponseWeight),2),
+            Res_sd = round(sd(HouseResponseWeight),2),
+            Overall_mean = round(mean(WeightHouse),2),
+            Overall_sd = round(sd(WeightHouse),2))
+
+
+PTam |>
+  filter(Period2=="During COVID - <15 years") |> 
+  ungroup() |> 
+  summarise(n = n(),
+            Sel_mean = round(mean(HouseholdSelectionWeight),2),
+            Sel_sd = round(sd(HouseholdSelectionWeight),2),
+            Res_mean = round(mean(HouseResponseWeight),2),
+            Res_sd = round(sd(HouseResponseWeight),2),
+            Overall_mean = round(mean(WeightHouse),2),
+            Overall_sd = round(sd(WeightHouse),2))
 ```
 
 
@@ -1712,8 +1960,33 @@ PTam %>%
          Uijk_ind_total, uijk_ind_sel, IndividualSelectionWeight,
          uijk_ind_sel, uijkx_ind_enr, IndividualResponseWeight, WeightInd) 
 
-sum(PTam$WeightInd)
 
+PTam |>
+  filter(Period2=="Before COVID - All ages") |> 
+  ungroup() |> 
+  summarise(n = n(),
+            Sel_mean = round(mean(IndividualSelectionWeight),2),
+            Sel_sd = round(sd(IndividualSelectionWeight),2),
+            Res_mean = round(mean(IndividualResponseWeight),2),
+            Res_sd = round(sd(IndividualResponseWeight),2),
+            Overall_mean = round(mean(WeightInd),2),
+            Overall_sd = round(sd(WeightInd),2),
+            OverallOverall_mean = round(mean(Weight),2),
+            OverallOverall_sd = round(sd(Weight),2))
+
+
+PTam |>
+  filter(Period2=="During COVID - <15 years") |>  
+  ungroup() |> 
+  summarise(n = n(),
+            Sel_mean = round(mean(IndividualSelectionWeight),2),
+            Sel_sd = round(sd(IndividualSelectionWeight),2),
+            Res_mean = round(mean(IndividualResponseWeight),2),
+            Res_sd = round(sd(IndividualResponseWeight),2),
+            Overall_mean = round(mean(WeightInd),2),
+            Overall_sd = round(sd(WeightInd),2),
+            OverallOverall_mean = round(mean(Weight),2),
+            OverallOverall_sd = round(sd(Weight),2))
 ```
 
 
@@ -1840,7 +2113,42 @@ PTam$Strata[PTam$sexo_des=="Femenino" & PTam$edadnum>=65 ]<-"Females_65Y"
 PTam$Strata[PTam$sexo_des=="Masculino" & PTam$edadnum>=65]<-"Males_65Y"
 ```
 
-`
+
+
+```{r}
+PTam_OnlyFirst$Strata<-NA
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Femenino" & PTam_OnlyFirst$edadnum==0]<-"Menos1F"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Masculino" & PTam_OnlyFirst$edadnum==0]<-"Menos1M"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Femenino" & PTam_OnlyFirst$edadnum>=1 & PTam_OnlyFirst$edadnum<=4]<-"Females_1to4Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Masculino" & PTam_OnlyFirst$edadnum>=1 & PTam_OnlyFirst$edadnum<=4]<-"Males_1to4Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Femenino" & PTam_OnlyFirst$edadnum>=5 & PTam_OnlyFirst$edadnum<=9]<-"Females_5to9Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Masculino" & PTam_OnlyFirst$edadnum>=5 & PTam_OnlyFirst$edadnum<=9]<-"Males_5to9Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Femenino" & PTam_OnlyFirst$edadnum>=10 & PTam_OnlyFirst$edadnum<=14]<-"Females_10to14Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Masculino" & PTam_OnlyFirst$edadnum>=10 & PTam_OnlyFirst$edadnum<=14]<-"Males_10to14Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Femenino" & PTam_OnlyFirst$edadnum>=15 & PTam_OnlyFirst$edadnum<=19]<-"Females_15to19Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Masculino" & PTam_OnlyFirst$edadnum>=15 & PTam_OnlyFirst$edadnum<=19]<-"Males_15to19Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Femenino" & PTam_OnlyFirst$edadnum>=20 & PTam_OnlyFirst$edadnum<=24]<-"Females_20to24Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Masculino" & PTam_OnlyFirst$edadnum>=20 & PTam_OnlyFirst$edadnum<=24]<-"Males_20to24Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Femenino" & PTam_OnlyFirst$edadnum>=25 & PTam_OnlyFirst$edadnum<=29]<-"Females_25to29Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Masculino" & PTam_OnlyFirst$edadnum>=25 & PTam_OnlyFirst$edadnum<=29]<-"Males_25to29Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Femenino" & PTam_OnlyFirst$edadnum>=30 & PTam_OnlyFirst$edadnum<=34]<-"Females_30to34Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Masculino" & PTam_OnlyFirst$edadnum>=30 & PTam_OnlyFirst$edadnum<=34]<-"Males_30to34Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Femenino" & PTam_OnlyFirst$edadnum>=35 & PTam_OnlyFirst$edadnum<=39]<-"Females_35to39Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Masculino" & PTam_OnlyFirst$edadnum>=35 & PTam_OnlyFirst$edadnum<=39]<-"Males_35to39Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Femenino" & PTam_OnlyFirst$edadnum>=40 & PTam_OnlyFirst$edadnum<=44]<-"Females_40to44Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Masculino" & PTam_OnlyFirst$edadnum>=40 & PTam_OnlyFirst$edadnum<=44]<-"Males_40to44Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Femenino" & PTam_OnlyFirst$edadnum>=45 & PTam_OnlyFirst$edadnum<=49]<-"Females_45to49Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Masculino" & PTam_OnlyFirst$edadnum>=45 & PTam_OnlyFirst$edadnum<=49]<-"Males_45to49Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Femenino" & PTam_OnlyFirst$edadnum>=50 & PTam_OnlyFirst$edadnum<=54]<-"Females_50to54Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Masculino" & PTam_OnlyFirst$edadnum>=50 & PTam_OnlyFirst$edadnum<=54]<-"Males_50to54Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Femenino" & PTam_OnlyFirst$edadnum>=55 & PTam_OnlyFirst$edadnum<=59]<-"Females_55to59Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Masculino" & PTam_OnlyFirst$edadnum>=55 & PTam_OnlyFirst$edadnum<=59]<-"Males_55to59Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Femenino" & PTam_OnlyFirst$edadnum>=60 & PTam_OnlyFirst$edadnum<=64]<-"Females_60to64Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Masculino" & PTam_OnlyFirst$edadnum>=60 & PTam_OnlyFirst$edadnum<=64]<-"Males_60to64Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Femenino" & PTam_OnlyFirst$edadnum>=65 ]<-"Females_65Y"
+PTam_OnlyFirst$Strata[PTam_OnlyFirst$sexo_des=="Masculino" & PTam_OnlyFirst$edadnum>=65]<-"Males_65Y"
+```
+
 
 
 
@@ -1893,7 +2201,7 @@ PTam <- PTam |> select(IDPersona, id_record, cluster, psu_pop, psu_cells,
                        AntibioticoClasePneumo, 
                        
                        # Period
-                       COVID, Period,
+                       COVID, Period, Period2,
                        
                        # Weights
                        Gk_total_pop, gik_psu_pop, nk_psu_sel, ClusterSelectionWeight, 
@@ -1909,8 +2217,73 @@ PTam <- PTam |> select(IDPersona, id_record, cluster, psu_pop, psu_cells,
 
 
 ```{r}
+PTam_OnlyFirst <- PTam_OnlyFirst |> select(IDPersona, id_record, cluster, psu_pop, psu_cells,
+                       xCent, yCent,
+                       municipio, municipio_des,  area, area_des,
+                       fechaintento1, participacioninvita, sexo, sexo_des, 
+                       edadnum, edad5, edad15, edadcat, educacion_cal, vive, 
+                       elegiblediarrea, elegiblediarrea7,
+                       elegibleili, elegibleili7, 
+                       elegiblefebril_FUO, elegiblefebril7_FUO,
+                       elegibleneumonia, 
+                       enfermedadaun, 
+                       consentimientorecibio, asentimientorecibio,
+                       idiomahogar_des, numPer, casaespaciosdormir, hacinamiento, hacinamiento_cat, 
+                       combustiblecocinaprincipal_cal, fuenteagua_cal, sanitario_cal,
+                       SES_Scores, SES_Tertiles,
+                       
+                       # For ILI, Diarrhea, and FUO: Health care seeking
+                       buscoayuda, buscoayudarazones_Nocreyoque1, buscoayudarazones_Laclinicae2, 
+                       buscoayudarazones_Nohubomedi3, buscoayudarazones_Noteniadin4, 
+                       buscoayudarazones_Nopodiades5,  buscoayudarazones_Nopodiaaus6,  
+                       buscoayudarazones_Nosabiaado7,  buscoayudarazones_TxAthome, 
+                       buscoayudarazones_NoMedicineClose, buscoayudarazones_Distrust, 
+                       buscoayudarazones_Other,
+                       FarmaciaTienda, ClinicaPublica, ClinicaPrivada, ClinicaSeguroSocial, 
+                       HospitalPublico, HospitalPrivado, Tradicional,
+                       
+                        # For ILI, Diarrhea, and FUO: Antibiotic use
+                       Antibiotico, AntibioticoSelf, AntibioticoCual, AntibioticoClase,
+                      
+                        # For Pneumonia: Health care seeking
+                       neumopaayuda, neumoparazon_Nocreyoque1, neumoparazon_Laclinicae2, 
+                       neumoparazon_Nohubomedi3, neumoparazon_Noteniadin4, 
+                       neumoparazon_Nopodiades5, neumoparazon_Nopodiaaus6, 
+                       neumoparazon_Nosabiaado7, neumoparazon_TxAthome, 
+                       neumoparazon_Distrust, neumoparazon_Other, 
+                       FarmaciaTiendaPneumo, ClinicaPublicaPneumo, ClinicaPrivadaPneumo, 
+                       ClinicaSeguroSocialPneumo, HospitalPublicaPneumo, 
+                       HospitalPrivadoPneumo, TradicionalPneumo,
+                       
+                        # For Pneumonia: Antibiotic use
+                       AntibioticoPneumo, AntibioticoPneumoSelf, AntibioticoCualPneumo,
+                       AntibioticoClasePneumo, 
+                       
+                       # Period
+                       COVID, Period, Period2,
+                       
+                       # Weights
+                       Gk_total_pop, gik_psu_pop, nk_psu_sel, ClusterSelectionWeight, 
+                       Mik_house_total, mik_house_sel, HouseholdSelectionWeight, 
+                       Uijk_ind_total, uijk_ind_sel, IndividualSelectionWeight, 
+                       nkx_PSU_enr, ClusterResponseWeight, mikx_house_enr, 
+                       HouseResponseWeight, uijkx_ind_enr, IndividualResponseWeight, 
+                       WeightCluster, WeightHouse, WeightInd, Weight, 
+                       Strata)  
+
+
+```
+
+
+
+
+```{r}
 write_rds(PTam, "output/HUS_Dataset.rds")
 writexl::write_xlsx(PTam, "output/HUS_Dataset.xlsx")
+
+write_rds(PTam_OnlyFirst, "output/HUS_Dataset_OnlyFirstScreenedForSx.rds")
+writexl::write_xlsx(PTam_OnlyFirst, "output/HUS_Dataset_OnlyFirstScreenedForSx.xlsx")
+
 write_rds(pop3, "output/Population_Totals_CensusDataset.rds")
 ```
 

@@ -38,8 +38,10 @@ Every calculation is done stratified by population group
 # 2. Datos
 
 ```{r}
-PTam <- readRDS(here("1_Create_dataset","output", "HUS_dataset.rds")) 
-pop3 <- readRDS(here("1_Create_dataset","output", "Population_Totals_CensusDataset.rds")) 
+PTam <- readRDS(here("0_Create_dataset","output", "HUS_dataset.rds")) 
+pop3 <- readRDS(here("0_Create_dataset","output", "Population_Totals_CensusDataset.rds")) 
+
+PTam |> count(Period, Period2)
 ```
 
 
@@ -130,7 +132,7 @@ Prev <-compareGroups(edad5 ~ elegibleneumonia +
                      elegiblefebril_FUO + elegiblefebril7_FUO + 
                      elegiblediarrea + elegiblediarrea7,
                      # solo incluye datos PRE-COVID  
-                     data=PTam %>% filter(Period=="Before COVID - All ages"),
+                     data=PTam %>% filter(Period2=="Before COVID - All ages"),
                      method = c(edad=2),
                      include.label = T)
 
@@ -153,7 +155,6 @@ Prev <-compareGroups(sexo_des ~ elegibleneumonia +
 
 dt<-createTable(Prev, digits = 0, show.n = T, show.all = T)
 print(dt, header.labels = c(all = "Prevalencias"), which.table = "both")
-#export2xls(dt, file= "output/Proportions_Before COVID by sex group.xlsx", header.labels = c(all = "Elegibles"), which.table = "both")
 ```
 
 
@@ -171,13 +172,13 @@ Prev <-compareGroups(COVID ~ elegibleneumonia +
                     # En este periodo se excluyeron hogares y personas por tener COVID, 
                     # es decir se exclueron personas que podrian ser positivas para algun sindrome.
                     # Este periodo tambien incluye meses diferentes y esto podria dar dudas sobre la comparabilidad.
-                    data=PTam %>% filter(Period!="During COVID - All ages" & edad15=="Menor15"),
+                    data=PTam %>% filter(!is.na(Period2) & edad15=="Menor15"),
                     method = c(edad=2),
                     include.label = T)
 
 dt<-createTable(Prev, digits = 0, show.n = T, show.all = T)
 print(dt, header.labels = c(all = "Prevalencias"), which.table = "both")
-export2xls(dt, file= "output/Proportions_Before and during COVID in 0 to 1 15 years.xlsx", header.labels = c(all = "Elegibles"), which.table = "both")
+export2xls(dt, file= "output/Proportions_Before and during COVID in 0 to 15 years.xlsx", header.labels = c(all = "Elegibles"), which.table = "both")
 ```
 
 
@@ -187,14 +188,14 @@ Prev <-compareGroups(COVID ~ elegibleneumonia +
                         elegibleili + elegibleili7 +
                         elegiblefebril_FUO + elegiblefebril7_FUO + 
                      elegiblediarrea + elegiblediarrea7,
-                  data=PTam %>% filter(Period!="During COVID - All ages" & edad15=="Menor15" & edad5=="Menor5"),
+                  data=PTam %>% filter(!is.na(Period2) & edad15=="Menor15" & edad5=="Menor5"),
                   method = c(edad=2),
                   include.label = T)
 
 dt<-createTable(Prev, digits = 0, show.n = T, show.all = T)
 print(dt, header.labels = c(all = "Prevalencias"), which.table = "both")
-export2xls(dt, file= "output/Proportions_Before and during COVID in 0 to 4 years.xlsx", header.labels = c(all = "Elegibles"), which.table = "both")
 ```
+
 
 ## + 5 a 14 anos
 ```{r}
@@ -202,13 +203,12 @@ Prev <-compareGroups(COVID ~ elegibleneumonia +
                         elegibleili + elegibleili7 +
                         elegiblefebril_FUO + elegiblefebril7_FUO + 
                      elegiblediarrea + elegiblediarrea7,
-                  data=PTam %>% filter(Period!="During COVID - All ages" & edad15=="Menor15" & edad5=="5oMas"),
+                  data=PTam %>% filter(!is.na(Period2) & edad15=="Menor15" & edad5=="5oMas"),
                   method = c(edad=2),
                   include.label = T)
 
 dt<-createTable(Prev, digits = 0, show.n = T, show.all = T)
 print(dt, header.labels = c(all = "Prevalencias"), which.table = "both")
-export2xls(dt, file= "output/Proportions_Before and during COVID in 5 to 14 years.xlsx", header.labels = c(all = "Elegibles"), which.table = "both")
 ```
 
 
@@ -232,7 +232,7 @@ PTam_S_Str <-postStratify(PTam_S, strata = ~Strata, population = pop3)
 ##  BEFORE COVID
 
 ```{r}
-subset <- subset(PTam_S_Str, Period =="Before COVID - All ages")
+subset <- subset(PTam_S_Str, Period2 =="Before COVID - All ages")
 ```
 
 
@@ -287,7 +287,7 @@ c1
 ## + Prev: Menor5
 
 ```{r}
-subset <- subset(PTam_S_Str, Period =="Before COVID - All ages" & edad5=="Menor5")
+subset <- subset(PTam_S_Str, Period2 =="Before COVID - All ages" & edad5=="Menor5")
 means <- svymean(~elegibleneumonia +
                   elegibleili + elegibleili7 +
                   elegiblefebril_FUO + elegiblefebril7_FUO + 
@@ -315,7 +315,7 @@ c2
 ## + Prev: 5oMas
 
 ```{r}
-subset <- subset(PTam_S_Str, Period =="Before COVID - All ages" & edad5=="5oMas")
+subset <- subset(PTam_S_Str, Period2 =="Before COVID - All ages" & edad5=="5oMas")
 means <- svymean(~elegibleneumonia +
                   elegibleili + elegibleili7 +
                   elegiblefebril_FUO + elegiblefebril7_FUO + 
@@ -343,7 +343,7 @@ c3
 ## + Prev: Menor5-Males
 
 ```{r}
-subset <- subset(PTam_S_Str, Period =="Before COVID - All ages" & edad5=="Menor5" & sexo_des=="Masculino")
+subset <- subset(PTam_S_Str, Period2 =="Before COVID - All ages" & edad5=="Menor5" & sexo_des=="Masculino")
 means <- svymean(~elegibleneumonia +
                   elegibleili + elegibleili7 +
                   elegiblefebril_FUO + elegiblefebril7_FUO + 
@@ -372,7 +372,7 @@ c4
 ## + Prev: Menor5-Females
 
 ```{r}
-subset <- subset(PTam_S_Str, Period =="Before COVID - All ages" & edad5=="Menor5" & sexo_des=="Femenino")
+subset <- subset(PTam_S_Str, Period2 =="Before COVID - All ages" & edad5=="Menor5" & sexo_des=="Femenino")
 means <- svymean(~elegibleneumonia +
                   elegibleili + elegibleili7 +
                   elegiblefebril_FUO + elegiblefebril7_FUO + 
@@ -400,7 +400,7 @@ c5
 ## + Prev: 5oMas-Males
 
 ```{r}
-subset <- subset(PTam_S_Str, Period =="Before COVID - All ages" & edad5=="5oMas" & sexo_des=="Masculino")
+subset <- subset(PTam_S_Str, Period2 =="Before COVID - All ages" & edad5=="5oMas" & sexo_des=="Masculino")
 means <- svymean(~elegibleneumonia +
                   elegibleili + elegibleili7 +
                   elegiblefebril_FUO + elegiblefebril7_FUO + 
@@ -429,7 +429,7 @@ c6
 ## + Prev: 5oMas-Females
 
 ```{r}
-subset <- subset(PTam_S_Str, Period =="Before COVID - All ages" & edad5=="5oMas" & sexo_des=="Femenino")
+subset <- subset(PTam_S_Str, Period2 =="Before COVID - All ages" & edad5=="5oMas" & sexo_des=="Femenino")
 means <- svymean(~elegibleneumonia +
                   elegibleili + elegibleili7 +
                   elegiblefebril_FUO + elegiblefebril7_FUO + 
@@ -476,7 +476,7 @@ writexl::write_xlsx(C, "output/Prevalences_PreCOVID_AllAges.xlsx")
 ## + Prev: Before - 0to14 (svymean)
 
 ```{r}
-subset <- subset(PTam_S_Str, Period=="Before COVID - All ages" & edad15=="Menor15")
+subset <- subset(PTam_S_Str, Period2=="Before COVID - All ages" & edad15=="Menor15")
 
 means <- svymean(~elegibleneumonia +
                   elegibleili + elegibleili7 +
@@ -504,7 +504,7 @@ c1
 ## + Prev: Before - 0to4
 
 ```{r}
-PTam %>% filter(Period=="Before COVID - All ages" & edad5=="Menor5") %>% count(Period, edad15, edad5)
+PTam %>% filter(Period2=="Before COVID - All ages" & edad5=="Menor5") %>% count(Period, edad15, edad5)
 subset <- subset(PTam_S_Str, Period=="Before COVID - All ages" & edad5=="Menor5")
 
 means <- svymean(~elegibleneumonia +
@@ -532,7 +532,7 @@ c2
 ## + Prev: Before - 5to14
 
 ```{r}
-PTam %>% filter(Period=="Before COVID - All ages" & edad5=="5oMas" & edad15=="Menor15") %>% count(Period, edad15, edad5)
+PTam %>% filter(Period2=="Before COVID - All ages" & edad5=="5oMas" & edad15=="Menor15") %>% count(Period, edad15, edad5)
 
 
 subset <- subset(PTam_S_Str, Period=="Before COVID - All ages" & edad5=="5oMas" & edad15=="Menor15")
@@ -563,8 +563,8 @@ c3
 ## + Prev: During - 0to14
 
 ```{r}
-PTam %>% filter(Period=="During COVID - <15 years" & edad15=="Menor15") %>% count(Period, edad15, edad5)
-subset <- subset(PTam_S_Str, Period=="During COVID - <15 years" & edad15=="Menor15")
+PTam %>% filter(Period2=="During COVID - <15 years" & edad15=="Menor15") %>% count(Period, edad15, edad5)
+subset <- subset(PTam_S_Str, Period2=="During COVID - <15 years" & edad15=="Menor15")
 
 means <- svymean(~elegibleneumonia +
                   elegibleili + elegibleili7 +
@@ -593,7 +593,7 @@ c4
 
 ```{r}
 PTam %>% filter(Period=="During COVID - <15 years" & edad5=="Menor5") %>% count(Period, edad15, edad5)
-subset <- subset(PTam_S_Str, Period=="During COVID - <15 years" & edad5=="Menor5")
+subset <- subset(PTam_S_Str, Period2=="During COVID - <15 years" & edad5=="Menor5")
 
 means <- svymean(~elegibleneumonia +
                   elegibleili + elegibleili7 +
@@ -620,7 +620,7 @@ c5
 ## + Prev: During - 5to14
 
 ```{r}
-PTam %>% filter(Period=="During COVID - <15 years" & edad5=="5oMas" & edad15=="Menor15") %>% count(Period, edad15, edad5)
+PTam %>% filter(Period2=="During COVID - <15 years" & edad5=="5oMas" & edad15=="Menor15") %>% count(Period, edad15, edad5)
 
 
 subset <- subset(PTam_S_Str, Period=="During COVID - <15 years" & edad5=="5oMas" & edad15=="Menor15")
@@ -708,12 +708,29 @@ svychisq(~elegiblediarrea7+COVID, design = subset, statistic="F")
 
 Penumonia
 ```{r}
-PTam %>% filter(Period!="During COVID - All ages" & edad15=="Menor15") %>% count(Period, edad15, edad5)
+PTam %>% filter(!is.na(Period2) & edad15=="Menor15") |> count(elegibleneumonia_num, COVID)
+subset <- subset(PTam_S_Str, !is.na(Period2) & edad15=="Menor15")
 
-subset <- subset(PTam_S_Str, Period!="During COVID - All ages" & edad15=="Menor15")
+
+# Prevalence ratios - Crude
+M<-svyglm(elegibleneumonia_num ~ COVID,
+          design = subset, family = quasipoisson(link = "log"))
+tidy(M, exponentiate = TRUE, conf.int = TRUE) |> 
+  filter(term=="COVIDDuring") %>% 
+  mutate(across(c(estimate, std.error, statistic, conf.low, conf.high), ~ round(.x, 2)))
 
 
-# Prevalence ratios
+# Prevalence ratios - Lightly adjusted
+M<-svyglm(elegibleneumonia_num ~ COVID +
+          SES_Tertiles +
+          sexo_des + edadcat,
+          design = subset, family = quasipoisson(link = "log"))
+tidy(M, exponentiate = TRUE, conf.int = TRUE) |> 
+  filter(term=="COVIDDuring") %>% 
+  mutate(across(c(estimate, std.error, statistic, conf.low, conf.high), ~ round(.x, 2)))
+
+
+# Prevalence ratios - Fully Adjusted
 M<-svyglm(elegibleneumonia_num ~ COVID + 
           idiomahogar_des + hacinamiento_cat + 
           combustiblecocinaprincipal_cal + fuenteagua_cal + sanitario_cal + 
@@ -727,28 +744,34 @@ SPR_1 <- tidy(M, exponentiate = TRUE, conf.int = TRUE) |>
   mutate(Age = "<15",
          Sx = "Pneumonia")
 SPR_1
-
-
-# odds ratios
-M<-svyglm(elegibleneumonia_num ~ COVID + 
-          idiomahogar_des + hacinamiento_cat + 
-          combustiblecocinaprincipal_cal + fuenteagua_cal + sanitario_cal + 
-          SES_Tertiles +
-          sexo_des + edadcat, 
-          design = subset, family = quasibinomial(link = "logit"))
-
-tidy(M, exponentiate = TRUE, conf.int = TRUE) |> 
-  filter(term=="COVIDDuring") %>% 
-  mutate(across(c(estimate, std.error, statistic, conf.low, conf.high), ~ round(.x, 2)))
 ```
 
 ```{r}
-PTam %>% filter(Period!="During COVID - All ages" & edad15=="Menor15" ) 
+PTam %>% filter(!is.na(Period2) & edad15=="Menor15" ) |> count(elegibleili_num, COVID)
+sub <- subset(PTam_S_Str, !is.na(Period2) & edad15=="Menor15")
 
-sub <- subset(PTam_S_Str, Period!="During COVID - All ages" & edad15=="Menor15")
+
+# Prevalence ratios - Lightly adjusted
+M<-svyglm(elegibleili_num ~ COVID, 
+          design = sub, family = quasipoisson(link = "log"))
+
+tidy(M, exponentiate = TRUE, conf.int = TRUE) |> 
+  filter(term=="COVIDDuring") %>% 
+  mutate(across(c(estimate, std.error, statistic, conf.low, conf.high), ~ round(.x, 2))) 
 
 
-# Prevalence ratios
+# Prevalence ratios - Lightly adjusted
+M<-svyglm(elegibleili_num ~ COVID + 
+          SES_Tertiles +
+          sexo_des + edadcat, 
+          design = sub, family = quasipoisson(link = "log"))
+
+tidy(M, exponentiate = TRUE, conf.int = TRUE) |> 
+  filter(term=="COVIDDuring") %>% 
+  mutate(across(c(estimate, std.error, statistic, conf.low, conf.high), ~ round(.x, 2))) 
+
+
+# Prevalence ratios - Fully adjusted
 M<-svyglm(elegibleili_num ~ COVID + 
           idiomahogar_des + hacinamiento_cat + 
           combustiblecocinaprincipal_cal + fuenteagua_cal + sanitario_cal + 
@@ -763,25 +786,11 @@ SPR_2 <- tidy(M, exponentiate = TRUE, conf.int = TRUE) |>
          Sx = "ILI")
 SPR_2
 
-
-
-# odds ratios
-M<-svyglm(elegibleili_num ~ COVID + 
-          idiomahogar_des + hacinamiento_cat + 
-          combustiblecocinaprincipal_cal + fuenteagua_cal + sanitario_cal + 
-          SES_Tertiles +
-          sexo_des + edadcat, 
-          design = subset, family = quasibinomial(link = "logit"))
-
-tidy(M, exponentiate = TRUE, conf.int = TRUE) |> 
-  filter(term=="COVIDDuring") %>% 
-  mutate(across(c(estimate, std.error, statistic, conf.low, conf.high), ~ round(.x, 2)))
 ```
 
 ```{r}
-PTam %>% filter(Period!="During COVID - All ages" & edad15=="Menor15") %>% count(Period, edad15, edad5)
-
-subset <- subset(PTam_S_Str, Period!="During COVID - All ages" & edad15=="Menor15")
+PTam %>% filter(!is.na(Period2) & edad15=="Menor15") %>% count(elegiblefebril_FUO_num, COVID)
+subset <- subset(PTam_S_Str, !is.na(Period2) & edad15=="Menor15")
 
 # Prevalence ratio
 M<-svyglm(elegiblefebril_FUO_num ~ COVID + 
@@ -797,25 +806,12 @@ SPR_3 <- tidy(M, exponentiate = TRUE, conf.int = TRUE) |>
   mutate(Age = "<15",
          Sx = "FUO")
 SPR_3
-
-
-# odds ratios
-M<-svyglm(elegiblefebril_FUO_num ~ COVID + 
-          idiomahogar_des + hacinamiento_cat + 
-          combustiblecocinaprincipal_cal + fuenteagua_cal + sanitario_cal + 
-          SES_Tertiles +
-          sexo_des + edadcat, 
-          design = subset, family = quasibinomial(link = "logit"))
-
-tidy(M, exponentiate = TRUE, conf.int = TRUE) |> 
-  filter(term=="COVIDDuring") %>% 
-  mutate(across(c(estimate, std.error, statistic, conf.low, conf.high), ~ round(.x, 2)))
 ```
 
 ```{r}
-PTam %>% filter(Period!="During COVID - All ages" & edad15=="Menor15") %>% count(Period, edad15, edad5)
+PTam %>% filter(!is.na(Period2) & edad15=="Menor15") %>% count(Period, edad15, edad5)
 
-subset <- subset(PTam_S_Str, Period!="During COVID - All ages" & edad15=="Menor15")
+subset <- subset(PTam_S_Str, !is.na(Period2) & edad15=="Menor15")
 
 # Prevalence ratio
 M<-svyglm(elegiblediarrea_num ~ COVID + 
@@ -832,18 +828,6 @@ SPR_4 <- tidy(M, exponentiate = TRUE, conf.int = TRUE) |>
          Sx = "Diarrea")
 SPR_4
 
-
-# odds ratios
-M<-svyglm(elegiblediarrea_num ~ COVID + 
-          idiomahogar_des + hacinamiento_cat + 
-          combustiblecocinaprincipal_cal + fuenteagua_cal + sanitario_cal + 
-          SES_Tertiles +
-          sexo_des + edadcat, 
-          design = subset, family = quasibinomial(link = "logit"))
-
-tidy(M, exponentiate = TRUE, conf.int = TRUE) |> 
-  filter(term=="COVIDDuring") %>% 
-  mutate(across(c(estimate, std.error, statistic, conf.low, conf.high), ~ round(.x, 2)))
 ```
 
 
@@ -851,9 +835,9 @@ tidy(M, exponentiate = TRUE, conf.int = TRUE) |>
 ## + 0-4
 
 ```{r}
-PTam %>% filter(Period!="During COVID - All ages" & edad5=="Menor5") %>% count(Period, edad15, edad5)
+PTam %>% filter(!is.na(Period2) & edad5=="Menor5") %>% count(Period, edad15, edad5)
 
-subset <- subset(PTam_S_Str, Period!="During COVID - All ages" & edad5=="Menor5")
+subset <- subset(PTam_S_Str, !is.na(Period2) & edad5=="Menor5")
 M<-svyglm(elegibleneumonia_num ~ COVID + 
           idiomahogar_des + hacinamiento_cat + 
           combustiblecocinaprincipal_cal + fuenteagua_cal + sanitario_cal + 
@@ -870,9 +854,9 @@ SPR_5
 ```
 
 ```{r}
-PTam %>% filter(Period!="During COVID - All ages" & edad5=="Menor5") %>% count(Period, edad15, edad5)
+PTam %>% filter(!is.na(Period2) & edad5=="Menor5") %>% count(Period, edad15, edad5)
 
-subset <- subset(PTam_S_Str, Period!="During COVID - All ages" & edad5=="Menor5")
+subset <- subset(PTam_S_Str, !is.na(Period2) & edad5=="Menor5")
 M<-svyglm(elegibleili_num ~ COVID + 
           idiomahogar_des + hacinamiento_cat + 
           combustiblecocinaprincipal_cal + fuenteagua_cal + sanitario_cal + 
@@ -889,9 +873,9 @@ SPR_6
 ```
 
 ```{r}
-PTam %>% filter(Period!="During COVID - All ages" & edad5=="Menor5") %>% count(Period, edad15, edad5, elegiblefebril_FUO)
+PTam %>% filter(!is.na(Period2) & edad5=="Menor5") %>% count(Period, edad15, edad5, elegiblefebril_FUO)
 
-subset <- subset(PTam_S_Str, Period!="During COVID - All ages" & edad5=="Menor5")
+subset <- subset(PTam_S_Str, !is.na(Period2) & edad5=="Menor5")
 M<-svyglm(elegiblefebril_FUO_num ~ COVID + 
           idiomahogar_des + hacinamiento_cat + 
           combustiblecocinaprincipal_cal + fuenteagua_cal + sanitario_cal + 
@@ -908,9 +892,9 @@ SPR_7
 ```
 
 ```{r}
-PTam %>% filter(Period!="During COVID - All ages" & edad5=="Menor5") %>% count(Period, edad15, edad5, elegiblefebril_FUO)
+PTam %>% filter(!is.na(Period2) & edad5=="Menor5") %>% count(Period, edad15, edad5, elegiblefebril_FUO)
 
-subset <- subset(PTam_S_Str, Period!="During COVID - All ages" & edad5=="Menor5")
+subset <- subset(PTam_S_Str, !is.na(Period2) & edad5=="Menor5")
 M<-svyglm(elegiblediarrea_num ~ COVID + 
           idiomahogar_des + hacinamiento_cat + 
           combustiblecocinaprincipal_cal + fuenteagua_cal + sanitario_cal + 
@@ -929,9 +913,9 @@ SPR_8
 ## + 5-14
 
 ```{r}
-PTam %>% filter(Period!="During COVID - All ages" & edad15=="Menor15" & edad5=="5oMas") %>% count(Period, edad15, edad5)
+PTam %>% filter(!is.na(Period2) & edad15=="Menor15" & edad5=="5oMas") %>% count(Period, edad15, edad5)
+subset <- subset(PTam_S_Str, !is.na(Period2) & edad15=="Menor15" & edad5=="5oMas")
 
-subset <- subset(PTam_S_Str, Period!="During COVID - All ages" & edad15=="Menor15" & edad5=="5oMas")
 M<-svyglm(elegibleneumonia_num ~ COVID + 
           idiomahogar_des + hacinamiento_cat + 
           combustiblecocinaprincipal_cal + fuenteagua_cal + sanitario_cal + 
@@ -948,9 +932,9 @@ SPR_9
 ```
 
 ```{r}
-PTam %>% filter(Period!="During COVID - All ages" & edad15=="Menor15" & edad5=="5oMas") %>% count(Period, edad15, edad5)
+PTam %>% filter(!is.na(Period2) & edad15=="Menor15" & edad5=="5oMas") %>% count(Period, edad15, edad5)
 
-subset <- subset(PTam_S_Str, Period!="During COVID - All ages" & edad15=="Menor15" & edad5=="5oMas")
+subset <- subset(PTam_S_Str, !is.na(Period2) & edad15=="Menor15" & edad5=="5oMas")
 M<-svyglm(elegibleili_num ~ COVID + 
          idiomahogar_des + hacinamiento_cat + 
           combustiblecocinaprincipal_cal + fuenteagua_cal + sanitario_cal + 
@@ -967,9 +951,9 @@ SPR_10
 ```
 
 ```{r}
-PTam %>% filter(Period!="During COVID - All ages" & edad15=="Menor15" & edad5=="5oMas") %>% count(Period, edad15, edad5, elegiblefebril_FUO)
+PTam %>% filter(!is.na(Period) & edad15=="Menor15" & edad5=="5oMas") %>% count(Period, edad15, edad5, elegiblefebril_FUO)
 
-subset <- subset(PTam_S_Str, Period!="During COVID - All ages" & edad15=="Menor15" & edad5=="5oMas")
+subset <- subset(PTam_S_Str, !is.na(Period) & edad15=="Menor15" & edad5=="5oMas")
 
 
 M<-svyglm(elegiblefebril_FUO_num ~ COVID + 
@@ -990,9 +974,9 @@ SPR_11
 
 
 ```{r}
-PTam %>% filter(Period!="During COVID - All ages" & edad15=="Menor15" & edad5=="5oMas") %>% count(Period, edad15, edad5, elegiblefebril_FUO)
+PTam %>% filter(!is.na(Period2) & edad15=="Menor15" & edad5=="5oMas") %>% count(Period, edad15, edad5, elegiblefebril_FUO)
 
-subset <- subset(PTam_S_Str, Period!="During COVID - All ages" & edad15=="Menor15" & edad5=="5oMas")
+subset <- subset(PTam_S_Str, !is.na(Period2) & edad15=="Menor15" & edad5=="5oMas")
 M<-svyglm(elegiblediarrea_num ~ COVID + 
           idiomahogar_des + hacinamiento_cat + 
           combustiblecocinaprincipal_cal + fuenteagua_cal + sanitario_cal + 
@@ -1022,18 +1006,7 @@ write_rds(C, "output/PrevalenceRatios_BeforeAfterCovid_Children.rds")
 writexl::write_xlsx(C, "output/PrevalenceRatios_BeforeAfterCovid_Children.xlsx")
 ```
 
-```{r}
-class(PTam$elegiblediarrea_num)
-class(PTam$COVID)
-class(PTam$idiomahogar_des)
-class(PTam$hacinamiento_cat)
-class(PTam$combustiblecocinaprincipal_cal)
-class(PTam$fuenteagua_cal)
-class(PTam$sanitario_cal)
-class(PTam$SES_Tertiles)
-class(PTam$sexo_des)
-class(PTam$edadcat)
-```
+
 
 
 

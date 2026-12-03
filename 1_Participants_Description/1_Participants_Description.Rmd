@@ -27,13 +27,13 @@ Describe participants included in the HUS analysis.
 ## Tamizados
 
 ```{r}
-PTam <- readRDS(here("1_Create_dataset", "output", "HUS_Dataset.rds"))
+PTam <- readRDS(here("0_Create_dataset", "output", "HUS_Dataset.rds"))
 ```
 
 
 Filter to the period of interest. Exclude During-COVID - 
 ```{r}
-PTam <- PTam %>% filter(Period == "Before COVID - All ages" | Period == "During COVID - <15 years")
+PTam <- PTam %>% filter(!is.na(Period2))
 ```
 
 
@@ -41,7 +41,7 @@ PTam <- PTam %>% filter(Period == "Before COVID - All ages" | Period == "During 
 
 Shape del departmaneto
 ```{r}
-my_shapefile <- st_read(here("2_Participants_Description/input/gadm41_GTM_shp/gadm41_GTM_2.shp"))
+my_shapefile <- st_read(here("1_Participants_Description/input/gadm41_GTM_shp/gadm41_GTM_2.shp"))
 my_shapefile <- my_shapefile %>% filter(NAME_1=="Quezaltenango")
 ```
 
@@ -106,7 +106,7 @@ PTam %>%
 PTam <- PTam %>% 
   mutate(Phase = case_when(
     COVID=="Before" ~ "Nov 2019-Mar 2020",
-    COVID=="During" ~ "Oct 2021-May 2022"))
+    COVID=="During" ~ "Nov 2021-Mar 2022"))
 ```
 
 

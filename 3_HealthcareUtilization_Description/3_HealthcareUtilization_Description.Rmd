@@ -24,8 +24,8 @@ Describe health care utilization
 # 2. Datos
 
 ```{r}
-PTam <- readRDS(here("1_Create_dataset","output", "HUS_Dataset.rds")) 
-Censo <- readRDS(here("1_Create_dataset","output", "Population_Totals_CensusDataset.rds")) 
+PTam <- readRDS(here("0_Create_dataset","output", "HUS_Dataset.rds")) 
+Censo <- readRDS(here("0_Create_dataset","output", "Population_Totals_CensusDataset.rds")) 
 ```
 
 
@@ -454,21 +454,21 @@ Pneumonia
 ```{r}
 PTam |> filter(
   elegibleneumonia=="Si" &
-  Period=="Before COVID - All ages" & 
+  Period2=="Before COVID - All ages" & 
   edad15 == "Menor15") |> 
   count(elegibleneumonia, enfermedadaun, neumopaayuda)
 
 
 PTam |> filter(
   elegibleneumonia=="Si" &
-  Period=="Before COVID - All ages" & 
+  Period2=="Before COVID - All ages" & 
   edad15 == "15oMas") |> 
   count(elegibleneumonia, enfermedadaun, neumopaayuda)
 
 
 PTam |> filter(
   elegibleneumonia=="Si" &
-  Period=="During COVID - <15 years") |> 
+  Period2=="During COVID - <15 years") |> 
   count(elegibleneumonia, enfermedadaun, neumopaayuda)
 
 ```
@@ -477,21 +477,21 @@ ILI
 ```{r}
 PTam |> filter(
   elegibleili=="Si" &
-  Period=="Before COVID - All ages" & 
+  Period2=="Before COVID - All ages" & 
   edad15 == "Menor15") |> 
   count(elegibleili, enfermedadaun, buscoayuda)
 
 
 PTam |> filter(
   elegibleili=="Si" &
-  Period=="Before COVID - All ages" & 
+  Period2=="Before COVID - All ages" & 
   edad15 == "15oMas") |> 
   count(elegibleili, enfermedadaun, buscoayuda)
 
 
 PTam |> filter(
   elegibleili=="Si" &
-  Period=="During COVID - <15 years") |> 
+  Period2=="During COVID - <15 years") |> 
   count(elegibleili, enfermedadaun, buscoayuda)
 
 ```
@@ -501,19 +501,19 @@ Diarrhea
 ```{r}
 PTam |> filter(
   elegiblediarrea=="Si" &
-  Period=="Before COVID - All ages" & 
+  Period2=="Before COVID - All ages" & 
   edad15 == "Menor15") |> 
   count(elegiblediarrea, enfermedadaun, buscoayuda)
 
 PTam |> filter(
   elegiblediarrea=="Si" &
-  Period=="Before COVID - All ages" & 
+  Period2=="Before COVID - All ages" & 
   edad15 == "15oMas") |> 
   count(elegiblediarrea, enfermedadaun, buscoayuda)
 
 PTam |> filter(
   elegiblediarrea=="Si" &
-  Period=="During COVID - <15 years") |> 
+  Period2=="During COVID - <15 years") |> 
   count(elegiblediarrea, enfermedadaun, buscoayuda)
 ```
 
@@ -522,19 +522,19 @@ FUO
 ```{r}
 PTam |> filter(
   elegiblefebril_FUO=="Si" &
-  Period=="Before COVID - All ages" & 
+  Period2=="Before COVID - All ages" & 
   edad15 == "Menor15") |> 
   count(elegiblefebril_FUO, enfermedadaun, buscoayuda)
 
 PTam |> filter(
   elegiblefebril_FUO=="Si" &
-  Period=="Before COVID - All ages" & 
+  Period2=="Before COVID - All ages" & 
   edad15 == "15oMas") |> 
   count(elegiblefebril_FUO, enfermedadaun, buscoayuda)
 
 PTam |> filter(
   elegiblefebril_FUO=="Si" &
-  Period=="During COVID - <15 years") |> 
+  Period2=="During COVID - <15 years") |> 
   count(elegiblefebril_FUO, enfermedadaun, buscoayuda)
 ```
 
@@ -547,14 +547,14 @@ PTam |> filter(
 
 ```{r}
 PTam %>% 
-  filter(elegibleneumonia=="Si" & Period=="Before COVID - All ages") |> 
-  count(Period, elegibleneumonia, enfermedadaun,  neumopaayuda)
+  filter(elegibleneumonia=="Si" & Period2=="Before COVID - All ages") |> 
+  count(Period2, elegibleneumonia, enfermedadaun,  neumopaayuda)
 ```
 
 
 Sought Healthcare
 ```{r}
-data<-PTam %>% filter(elegibleneumonia=="Si" & Period =="Before COVID - All ages")
+data<-PTam %>% filter(elegibleneumonia=="Si" & Period2 =="Before COVID - All ages")
   
 cg <-compareGroups(edad5 ~ neumopaayuda_des + 
                      PublicoPneumo_des + FarmaciaTiendaPneumo_des + TradicionalPneumo_des +
@@ -575,7 +575,7 @@ export2xls(dt, file= "output/Pneumonia_Proportions_BeforeCOVID_AllAges_ByAgeGrou
 
 Reasons for not seeking healthcare:
 ```{r}
-data<-PTam %>% filter(elegibleneumonia=="Si" & Period =="Before COVID - All ages" & neumopaayuda_des=="No")
+data<-PTam %>% filter(elegibleneumonia=="Si" & Period2 =="Before COVID - All ages" & neumopaayuda_des=="No")
 cg <-compareGroups(edad5 ~ neumopaayuda_des + 
                      neumoparazon_Nocreyoque1 + neumoparazon_Laclinicae2 + 
                      neumoparazon_Nohubomedi3 + neumoparazon_Noteniadin4 + 
@@ -596,14 +596,14 @@ export2xls(dt, file= "output/Pneumonia_Reasons_BeforeCOVID_AllAges_ByAgeGroup.xl
 
 ```{r}
 PTam %>% 
-  filter(elegibleili=="Si" & Period=="Before COVID - All ages") |> 
-  count(Period, elegibleili, enfermedadaun,  buscoayuda)
+  filter(elegibleili=="Si" & Period2=="Before COVID - All ages") |> 
+  count(Period2, elegibleili, enfermedadaun,  buscoayuda)
 ```
 
 
 Sought Healthcare:
 ```{r}
-data<-PTam %>% filter(elegibleili=="Si" & Period =="Before COVID - All ages")
+data<-PTam %>% filter(elegibleili=="Si" & Period2 =="Before COVID - All ages")
 
 cg <-compareGroups(edad5 ~ buscoayuda_des + Publico_des +
                      FarmaciaTienda_des + Tradicional_des +
@@ -624,7 +624,7 @@ export2xls(dt, file= "output/ILI_Proportions_BeforeCOVID_AllAges_ByAgeGroup.xlsx
 
 Reasons for not seeking healthcare:
 ```{r}
-data<-PTam %>% filter(elegibleili=="Si" & Period =="Before COVID - All ages" & buscoayuda_des=="No")
+data<-PTam %>% filter(elegibleili=="Si" & Period2 =="Before COVID - All ages" & buscoayuda_des=="No")
 
 cg <-compareGroups(edad5 ~ buscoayuda_des + buscoayudarazones_Nocreyoque1 +
                      buscoayudarazones_Laclinicae2 + buscoayudarazones_Nohubomedi3 +
@@ -645,13 +645,13 @@ export2xls(dt, file= "output/ILI_Reasons_BeforeCOVID_AllAges_ByAgeGroup.xlsx", h
 
 ```{r}
 PTam %>% 
-  filter(elegiblediarrea=="Si" & Period=="Before COVID - All ages") |> 
-  count(Period, elegiblediarrea, enfermedadaun,  buscoayuda)
+  filter(elegiblediarrea=="Si" & Period2=="Before COVID - All ages") |> 
+  count(Period2, elegiblediarrea, enfermedadaun,  buscoayuda)
 ```
 
 Sought Healthcare:
 ```{r}
-data<-PTam %>% filter(elegiblediarrea=="Si" & Period =="Before COVID - All ages")
+data<-PTam %>% filter(elegiblediarrea=="Si" & Period2 =="Before COVID - All ages")
 
 cg <-compareGroups(edad5 ~ buscoayuda_des + Publico_des +
                      FarmaciaTienda_des + Tradicional_des +
@@ -673,7 +673,7 @@ export2xls(dt, file= "output/Diarrhea_Proportions_BeforeCOVID_AllAges_ByAgeGroup
 
 Reasons for not seeking healthcare:
 ```{r}
-data<-PTam %>% filter(elegiblediarrea=="Si" & Period =="Before COVID - All ages" & buscoayuda_des=="No")
+data<-PTam %>% filter(elegiblediarrea=="Si" & Period2 =="Before COVID - All ages" & buscoayuda_des=="No")
 
 cg <-compareGroups(edad5 ~ buscoayuda_des +buscoayudarazones_Nocreyoque1 +
                      buscoayudarazones_Laclinicae2 + buscoayudarazones_Nohubomedi3 +
@@ -694,8 +694,8 @@ export2xls(dt, file= "output/Diarrhea_Reasons_BeforeCOVID_AllAges_ByAgeGroup.xls
 
 ```{r}
 PTam %>% 
-  filter(elegiblefebril_FUO=="Si" & Period=="Before COVID - All ages") |> 
-  count(Period, elegiblefebril_FUO, enfermedadaun,  buscoayuda)
+  filter(elegiblefebril_FUO=="Si" & Period2=="Before COVID - All ages") |> 
+  count(Period2, elegiblefebril_FUO, enfermedadaun,  buscoayuda)
 ```
 
 
@@ -719,15 +719,15 @@ PTam_S
 ## + Pneumonia
 
 ```{r}
-PTam %>% filter(Period =="Before COVID - All ages" & elegibleneumonia_num==1 & enfermedadaun==0) %>% 
+PTam %>% filter(Period2 =="Before COVID - All ages" & elegibleneumonia_num==1 & enfermedadaun==0) %>% 
   count(elegibleneumonia_num)
 
-subset <- subset(PTam_S, Period =="Before COVID - All ages" & elegibleneumonia_num==1 & enfermedadaun==0)
+subset <- subset(PTam_S, Period2 =="Before COVID - All ages" & elegibleneumonia_num==1 & enfermedadaun==0)
 
 ratio<-svyratio(~neumopaayuda, ~elegibleneumonia_num, design=subset, na.rm=T)
 ratio1<-c(variable="SoughtHealthCare", age="All ages", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 # check if is the same
-svymean(~neumopaayuda, subset(PTam_S, Period =="Before COVID - All ages" & elegibleneumonia_num==1 & enfermedadaun==0), na.rm = TRUE)
+svymean(~neumopaayuda, subset(PTam_S, Period2 =="Before COVID - All ages" & elegibleneumonia_num==1 & enfermedadaun==0), na.rm = TRUE)
 
 ratio<-svyratio(~NoBuscoAyudaPenumo, ~elegibleneumonia_num, design=subset, na.rm=T)
 ratio1_1<-c(variable="DidNotSoughtHealthCare", age="All ages", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
@@ -777,10 +777,10 @@ ratio14<-c(variable="Macrolides", age="All ages", estimate=round(ratio$ratio*100
 
 
 ```{r}
-PTam %>% filter(Period =="Before COVID - All ages" & elegibleneumonia_num==1 & enfermedadaun==0 & edad5=="Menor5") %>% 
+PTam %>% filter(Period2 =="Before COVID - All ages" & elegibleneumonia_num==1 & enfermedadaun==0 & edad5=="Menor5") %>% 
   count(elegibleneumonia_num)
 
-subset <- subset(PTam_S, Period =="Before COVID - All ages" & elegibleneumonia_num==1 & enfermedadaun==0 & edad5=="Menor5")
+subset <- subset(PTam_S, Period2 =="Before COVID - All ages" & elegibleneumonia_num==1 & enfermedadaun==0 & edad5=="Menor5")
 
 ratio<-svyratio(~neumopaayuda, ~elegibleneumonia_num, design=subset, na.rm=T)
 ratio15<-c(variable="SoughtHealthCare", age="0-4", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
@@ -828,10 +828,10 @@ ratio28<-c(variable="Macrolides", age="0-4", estimate=round(ratio$ratio*100), CI
 
 
 ```{r}
-PTam %>% filter(Period =="Before COVID - All ages" & elegibleneumonia_num==1 & enfermedadaun==0 & edad5=="5oMas") %>% 
+PTam %>% filter(Period2 =="Before COVID - All ages" & elegibleneumonia_num==1 & enfermedadaun==0 & edad5=="5oMas") %>% 
   count(elegibleneumonia_num)
 
-subset <- subset(PTam_S, Period =="Before COVID - All ages" & elegibleneumonia_num==1 & enfermedadaun==0 & edad5=="5oMas")
+subset <- subset(PTam_S, Period2 =="Before COVID - All ages" & elegibleneumonia_num==1 & enfermedadaun==0 & edad5=="5oMas")
 
 ratio<-svyratio(~neumopaayuda, ~elegibleneumonia_num, design=subset, na.rm=T)
 ratio29<-c(variable="SoughtHealthCare", age=">=5", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
@@ -896,10 +896,10 @@ writexl::write_xlsx(Pneumo_before, "output/Pneumonia_Ratios_BeforeCOVID_AllAges.
 
 
 ```{r}
-PTam %>% filter(Period =="Before COVID - All ages" & elegibleili_num==1 & enfermedadaun==0) %>% 
+PTam %>% filter(Period2 =="Before COVID - All ages" & elegibleili_num==1 & enfermedadaun==0) %>% 
   count(elegibleili_num)
 
-subset <- subset(PTam_S, Period =="Before COVID - All ages" & elegibleili_num==1 & enfermedadaun==0)
+subset <- subset(PTam_S, Period2 =="Before COVID - All ages" & elegibleili_num==1 & enfermedadaun==0)
 
 ratio<-svyratio(~buscoayuda, ~elegibleili_num, design=subset, na.rm=T)
 ratio1<-c(variable="SoughtHealthCare", age="All ages", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
@@ -956,10 +956,10 @@ ratio15<-c(variable="Lincosamides", age="All ages", estimate=round(ratio$ratio*1
 
 
 ```{r}
-PTam %>% filter(Period =="Before COVID - All ages" & elegibleili_num==1 & enfermedadaun==0 & edad5=="Menor5") %>% 
+PTam %>% filter(Period2 =="Before COVID - All ages" & elegibleili_num==1 & enfermedadaun==0 & edad5=="Menor5") %>% 
   count(elegibleili_num)
 
-subset <- subset(PTam_S, Period =="Before COVID - All ages" & elegibleili_num==1 & enfermedadaun==0 & edad5=="Menor5")
+subset <- subset(PTam_S, Period2 =="Before COVID - All ages" & elegibleili_num==1 & enfermedadaun==0 & edad5=="Menor5")
 
 ratio<-svyratio(~buscoayuda, ~elegibleili_num, design=subset, na.rm=T)
 ratio16<-c(variable="SoughtHealthCare", age="0-4", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
@@ -1006,10 +1006,10 @@ ratio29<-c(variable="Macrolides", age="0-4", estimate=round(ratio$ratio*100), CI
 
 
 ```{r}
-PTam %>% filter(Period =="Before COVID - All ages" & elegibleili_num==1 & enfermedadaun==0 & edad5=="5oMas") %>% 
+PTam %>% filter(Period2 =="Before COVID - All ages" & elegibleili_num==1 & enfermedadaun==0 & edad5=="5oMas") %>% 
   count(elegibleili_num)
 
-subset <- subset(PTam_S, Period =="Before COVID - All ages" & elegibleili_num==1 & enfermedadaun==0 & edad5=="5oMas")
+subset <- subset(PTam_S, Period2 =="Before COVID - All ages" & elegibleili_num==1 & enfermedadaun==0 & edad5=="5oMas")
 
 ratio<-svyratio(~buscoayuda, ~elegibleili_num, design=subset, na.rm=T)
 ratio30<-c(variable="SoughtHealthCare", age=">=5", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
@@ -1077,10 +1077,10 @@ writexl::write_xlsx(ILI_before, "output/ILI_Ratios_BeforeCOVID_AllAges.xlsx")
 
 
 ```{r}
-PTam %>% filter(Period =="Before COVID - All ages" & elegiblediarrea_num==1 & enfermedadaun==0) %>% 
+PTam %>% filter(Period2 =="Before COVID - All ages" & elegiblediarrea_num==1 & enfermedadaun==0) %>% 
   count(elegiblediarrea_num, buscoayuda, buscoayuda_des, HospitalPublico, HospitalPublico_des, HospitalPrivado, HospitalPrivado_des)
 
-subset <- subset(PTam_S, Period =="Before COVID - All ages" & elegiblediarrea_num==1 & enfermedadaun==0)
+subset <- subset(PTam_S, Period2 =="Before COVID - All ages" & elegiblediarrea_num==1 & enfermedadaun==0)
 
 ratio<-svyratio(~buscoayuda, ~elegiblediarrea_num, design=subset, na.rm=T)
 ratio1<-c(variable="SoughtHealthCare", age="All ages", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
@@ -1134,10 +1134,10 @@ ratio14<-c(variable="Macrolides", age="All ages", estimate=round(ratio$ratio*100
 
 
 ```{r}
-PTam %>% filter(Period =="Before COVID - All ages" & elegiblediarrea_num==1 & enfermedadaun==0 & edad5=="Menor5") %>% 
+PTam %>% filter(Period2 =="Before COVID - All ages" & elegiblediarrea_num==1 & enfermedadaun==0 & edad5=="Menor5") %>% 
   count(elegiblediarrea_num)
 
-subset <- subset(PTam_S, Period =="Before COVID - All ages" & elegiblediarrea_num==1 & enfermedadaun==0 & edad5=="Menor5")
+subset <- subset(PTam_S, Period2 =="Before COVID - All ages" & elegiblediarrea_num==1 & enfermedadaun==0 & edad5=="Menor5")
 
 ratio<-svyratio(~buscoayuda, ~elegiblediarrea_num, design=subset, na.rm=T)
 ratio15<-c(variable="SoughtHealthCare", age="0-4", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
@@ -1183,10 +1183,10 @@ ratio28<-c(variable="Macrolides", age="0-4", estimate=round(ratio$ratio*100), CI
 ```
 
 ```{r}
-PTam %>% filter(Period =="Before COVID - All ages" & elegiblediarrea_num==1 & enfermedadaun==0 & edad5=="5oMas") %>% 
+PTam %>% filter(Period2 =="Before COVID - All ages" & elegiblediarrea_num==1 & enfermedadaun==0 & edad5=="5oMas") %>% 
   count(elegiblediarrea_num)
 
-subset <- subset(PTam_S, Period =="Before COVID - All ages" & elegiblediarrea_num==1 & enfermedadaun==0 & edad5=="5oMas")
+subset <- subset(PTam_S, Period2 =="Before COVID - All ages" & elegiblediarrea_num==1 & enfermedadaun==0 & edad5=="5oMas")
 
 ratio<-svyratio(~buscoayuda, ~elegiblediarrea_num, design=subset, na.rm=T)
 ratio29<-c(variable="SoughtHealthCare", age=">=5", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
@@ -1258,9 +1258,9 @@ writexl::write_xlsx(Diarhea_before, "output/Diarhea_Ratios_BeforeCOVID_AllAges.x
 
 Place of healthcare seeking:
 ```{r}
-data<-PTam %>% filter(elegibleneumonia=="Si" & Period !="During COVID - All ages" & edad15=="Menor15")
+data<-PTam %>% filter(elegibleneumonia=="Si" & !is.na(Period2) & edad15=="Menor15")
 
-cg <-compareGroups(Period ~ neumopaayuda_des + PublicoPneumo_des +
+cg <-compareGroups(Period2 ~ neumopaayuda_des + PublicoPneumo_des +
                      FarmaciaTiendaPneumo_des + TradicionalPneumo_des +
                      ClinicaPublicaPneumo_des + ClinicaPrivadaPneumo_des + 
                      ClinicaSeguroSocialPneumo_des + HospitalPublicaPneumo_des + HospitalPrivadoPneumo_des +
@@ -1279,9 +1279,9 @@ export2xls(dt, file= "output/Pneumonia_Proportions_BeforeDuringCOVID_Children_By
 
 Reasons for not seeking care
 ```{r}
-data<-PTam %>% filter(elegibleneumonia=="Si" & Period !="During COVID - All ages" & edad15=="Menor15" & neumopaayuda_des=="No")
+data<-PTam %>% filter(elegibleneumonia=="Si" & !is.na(Period2) & edad15=="Menor15" & neumopaayuda_des=="No")
 
-cg <-compareGroups(Period ~  neumoparazon_Nocreyoque1 + neumoparazon_Laclinicae2 + 
+cg <-compareGroups(Period2 ~  neumoparazon_Nocreyoque1 + neumoparazon_Laclinicae2 + 
                      neumoparazon_Nohubomedi3 + neumoparazon_Noteniadin4 + 
                      neumoparazon_Nopodiades5 + neumoparazon_Nopodiaaus6 + 
                      neumoparazon_Nosabiaado7 + neumoparazon_TxAthome + 
@@ -1304,9 +1304,9 @@ export2xls(dt, file= "output/Pneumonia_Reasons_BeforeDuringCOVID_Children_ByPeri
 
 Place of healthcare seeking:
 ```{r}
-data<-PTam %>% filter(elegibleili=="Si" & Period !="During COVID - All ages" & edad15=="Menor15")
+data<-PTam %>% filter(elegibleili=="Si" & !is.na(Period2) & edad15=="Menor15")
 
-cg <-compareGroups(Period ~ buscoayuda_des + Publico_des +
+cg <-compareGroups(Period2 ~ buscoayuda_des + Publico_des +
                      FarmaciaTienda_des + Tradicional_des +
                      ClinicaPublica_des + ClinicaPrivada_des + 
                      ClinicaSeguroSocial_des + HospitalPublico_des + HospitalPrivado_des +
@@ -1325,9 +1325,9 @@ export2xls(dt, file= "output/ILI_Proportions_BeforeDuringCOVID_Children_ByPeriod
 
 Reasons for not seeking care
 ```{r}
-data<-PTam %>% filter(elegibleili=="Si" & Period !="During COVID - All ages" & edad15=="Menor15" & buscoayuda_des=="No")
+data<-PTam %>% filter(elegibleili=="Si" & !is.na(Period2) & edad15=="Menor15" & buscoayuda_des=="No")
 
-cg <-compareGroups(Period ~ buscoayudarazones_Nocreyoque1 +
+cg <-compareGroups(Period2 ~ buscoayudarazones_Nocreyoque1 +
                      buscoayudarazones_Laclinicae2 + buscoayudarazones_Nohubomedi3 +
                      buscoayudarazones_Noteniadin4 + buscoayudarazones_Nopodiades5 +
                      buscoayudarazones_Nopodiaaus6 + buscoayudarazones_Nosabiaado7 +
@@ -1343,9 +1343,9 @@ export2xls(dt, file= "output/ILI_Reasons_BeforeDuringCOVID_Children_ByPeriod.xls
 
 ## + Diarrea
 ```{r}
-data<-PTam %>% filter(elegiblediarrea=="Si" & Period !="During COVID - All ages" & edad15=="Menor15")
+data<-PTam %>% filter(elegiblediarrea=="Si" & !is.na(Period2) & edad15=="Menor15")
 
-cg <-compareGroups(Period ~ buscoayuda_des + Publico_des +
+cg <-compareGroups(Period2 ~ buscoayuda_des + Publico_des +
                      FarmaciaTienda_des + Tradicional_des +
                      ClinicaPublica_des + ClinicaPrivada_des + 
                      ClinicaSeguroSocial_des + HospitalPublico_des + HospitalPrivado_des +
@@ -1362,9 +1362,9 @@ export2xls(dt, file= "output/Diarrhea_Proportions_BeforeDuringCOVID_Children_ByP
 
 Reasons for not seeking care:
 ```{r}
-data<-PTam %>% filter(elegiblediarrea=="Si" & Period !="During COVID - All ages" & edad15=="Menor15" & buscoayuda_des=="No")
+data<-PTam %>% filter(elegiblediarrea=="Si" & !is.na(Period2) & edad15=="Menor15" & buscoayuda_des=="No")
 
-cg <-compareGroups(Period ~ buscoayudarazones_Nocreyoque1 +
+cg <-compareGroups(Period2 ~ buscoayudarazones_Nocreyoque1 +
                      buscoayudarazones_Laclinicae2 + buscoayudarazones_Nohubomedi3 +
                      buscoayudarazones_Noteniadin4 + buscoayudarazones_Nopodiades5 +
                      buscoayudarazones_Nopodiaaus6 + buscoayudarazones_Nosabiaado7 +
@@ -1401,97 +1401,97 @@ PTam_S
 ## + Pneumonia
 
 ```{r}
-PTam %>% filter(edad15=="Menor15", Period =="Before COVID - All ages" & elegibleneumonia_num==1 & enfermedadaun==0) %>% 
+PTam %>% filter(edad15=="Menor15", Period2 =="Before COVID - All ages" & elegibleneumonia_num==1 & enfermedadaun==0) %>% 
   count(elegibleneumonia_num)
 
-subset <- subset( PTam_S, edad15=="Menor15" & Period =="Before COVID - All ages" & elegibleneumonia_num==1 & enfermedadaun==0)
+subset <- subset( PTam_S, edad15=="Menor15" & Period2 =="Before COVID - All ages" & elegibleneumonia_num==1 & enfermedadaun==0)
 
 ratio<-svyratio(~neumopaayuda, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio1<-c(variable="SoughtHealthCare", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio1<-c(variable="SoughtHealthCare", age="<15 years", Period2="Before COVID - All ages", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~PublicoPneumo, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio2<-c(variable="AnyPublic", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio2<-c(variable="AnyPublic", age="<15 years", Period2="Before COVID - All ages", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~FarmaciaTiendaPneumo, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio3<-c(variable="PharmacyCornerStore", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio3<-c(variable="PharmacyCornerStore", age="<15 years", Period2="Before COVID - All ages", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~TradicionalPneumo, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio4<-c(variable="TraditionalClinic", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio4<-c(variable="TraditionalClinic", age="<15 years", Period2="Before COVID - All ages", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~ClinicaPublicaPneumo, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio5<-c(variable="PublicClinic", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio5<-c(variable="PublicClinic", age="<15 years", Period2="Before COVID - All ages", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~ClinicaPrivadaPneumo, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio6<-c(variable="PrivateClinic", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio6<-c(variable="PrivateClinic", age="<15 years", Period2="Before COVID - All ages", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~HospitalPublicaPneumo, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio7<-c(variable="PublicHospital", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio7<-c(variable="PublicHospital", age="<15 years", Period2="Before COVID - All ages", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~HospitalPrivadoPneumo, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio8<-c(variable="PrivateHospital", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio8<-c(variable="PrivateHospital", age="<15 years", Period2="Before COVID - All ages", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~AntibioticoPneumo, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio9<-c(variable="Antibiotic", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio9<-c(variable="Antibiotic", age="<15 years", Period2="Before COVID - All ages", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~AntibioticoPneumoSelf, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio10<-c(variable="AntibioticSelf", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio10<-c(variable="AntibioticSelf", age="<15 years", Period2="Before COVID - All ages", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~BLactamPneumo, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio11<-c(variable="BLacta,", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio11<-c(variable="BLacta,", age="<15 years", Period2="Before COVID - All ages", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~TetracyclinsPneumo, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio12<-c(variable="Tetracyclins", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio12<-c(variable="Tetracyclins", age="<15 years", Period2="Before COVID - All ages", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~MacrolidesPneumo, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio13<-c(variable="Macrolides", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio13<-c(variable="Macrolides", age="<15 years", Period2="Before COVID - All ages", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 ```
 ```{r}
-PTam %>% filter(edad15=="Menor15", Period =="During COVID - <15 years" & elegibleneumonia_num==1 & enfermedadaun==0) %>% 
+PTam %>% filter(edad15=="Menor15", Period2 =="During COVID - <15 years" & elegibleneumonia_num==1 & enfermedadaun==0) %>% 
   count(elegibleneumonia_num)
 
-subset <- subset( PTam_S, edad15=="Menor15" & Period =="During COVID - <15 years" & elegibleneumonia_num==1 & enfermedadaun==0)
+subset <- subset( PTam_S, edad15=="Menor15" & Period2 =="During COVID - <15 years" & elegibleneumonia_num==1 & enfermedadaun==0)
 
 ratio<-svyratio(~neumopaayuda, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio14<-c(variable="SoughtHealthCare", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio14<-c(variable="SoughtHealthCare", age="<15 years", Period2="During COVID - <15 years", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~PublicoPneumo, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio15<-c(variable="AnyPublic", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio15<-c(variable="AnyPublic", age="<15 years", Period2="During COVID - <15 years", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~FarmaciaTiendaPneumo, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio16<-c(variable="PharmacyCornerStore", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio16<-c(variable="PharmacyCornerStore", age="<15 years", Period2="During COVID - <15 years", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~TradicionalPneumo, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio17<-c(variable="TraditionalClinic", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio17<-c(variable="TraditionalClinic", age="<15 years", Period2="During COVID - <15 years", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~ClinicaPublicaPneumo, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio18<-c(variable="PublicClinic", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio18<-c(variable="PublicClinic", age="<15 years", Period2="During COVID - <15 years", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~ClinicaPrivadaPneumo, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio19<-c(variable="PrivateClinic", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio19<-c(variable="PrivateClinic", age="<15 years", Period2="During COVID - <15 years", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~ClinicaSeguroSocialPneumo, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio20<-c(variable="SocialSecurityClinic", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio20<-c(variable="SocialSecurityClinic", age="<15 years", Period2="During COVID - <15 years", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~HospitalPublicaPneumo, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio21<-c(variable="PublicHospital", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio21<-c(variable="PublicHospital", age="<15 years", Period2="During COVID - <15 years", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~HospitalPrivadoPneumo, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio22<-c(variable="PrivateHospital", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio22<-c(variable="PrivateHospital", age="<15 years", Period2="During COVID - <15 years", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~AntibioticoPneumo, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio23<-c(variable="Antibiotic", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio23<-c(variable="Antibiotic", age="<15 years", Period2="During COVID - <15 years", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~AntibioticoPneumoSelf, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio24<-c(variable="AntibioticSelf", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio24<-c(variable="AntibioticSelf", age="<15 years", Period2="During COVID - <15 years", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~BLactamPneumo, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio25<-c(variable="BLactam", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio25<-c(variable="BLactam", age="<15 years", Period2="During COVID - <15 years", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~TetracyclinsPneumo, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio26<-c(variable="Tetracyclins", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio26<-c(variable="Tetracyclins", age="<15 years", Period2="During COVID - <15 years", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~MacrolidesPneumo, ~elegibleneumonia_num, design=subset, na.rm=T)
-ratio27<-c(variable="Macrolides", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio27<-c(variable="Macrolides", age="<15 years", Period2="During COVID - <15 years", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 ```
 
 
@@ -1505,7 +1505,7 @@ Pneumo <- bind_rows(ratio1, ratio2, ratio3, ratio4, ratio5, ratio6,
   dplyr::rename("CI_Low"=CI1, "CI_High"=CI2)
 
 Pneumo
-writexl::write_xlsx(Pneumo, "output/Pneumonia_Ratios_BeforeDuringCOVID_Children.xlsx")
+#writexl::write_xlsx(Pneumo, "output/Pneumonia_Ratios_BeforeDuringCOVID_Children.xlsx")
 ```
 
 
@@ -1513,107 +1513,107 @@ writexl::write_xlsx(Pneumo, "output/Pneumonia_Ratios_BeforeDuringCOVID_Children.
 ## + ILI
 
 ```{r}
-PTam %>% filter(edad15=="Menor15", Period =="Before COVID - All ages" & elegibleili_num==1 & enfermedadaun==0) %>% 
+PTam %>% filter(edad15=="Menor15", Period2 =="Before COVID - All ages" & elegibleili_num==1 & enfermedadaun==0) %>% 
   count(elegibleili_num)
 
-subset <- subset( PTam_S, edad15=="Menor15" & Period =="Before COVID - All ages" & elegibleili_num==1 & enfermedadaun==0)
+subset <- subset( PTam_S, edad15=="Menor15" & Period2 =="Before COVID - All ages" & elegibleili_num==1 & enfermedadaun==0)
 
 ratio<-svyratio(~buscoayuda, ~elegibleili_num, design=subset, na.rm=T)
-ratio1<-c(variable="SoughtHealthCare", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio1<-c(variable="SoughtHealthCare", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~Publico, ~elegibleili_num, design=subset, na.rm=T)
-ratio2<-c(variable="AnyPublic", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio2<-c(variable="AnyPublic", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~FarmaciaTienda, ~elegibleili_num, design=subset, na.rm=T)
-ratio3<-c(variable="PharmacyCornerStore", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio3<-c(variable="PharmacyCornerStore", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~Tradicional, ~elegibleili_num, design=subset, na.rm=T)
-ratio4<-c(variable="TraditionalClinic", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio4<-c(variable="TraditionalClinic", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~ClinicaPublica, ~elegibleili_num, design=subset, na.rm=T)
-ratio5<-c(variable="PublicClinic", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio5<-c(variable="PublicClinic", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~ClinicaPrivada, ~elegibleili_num, design=subset, na.rm=T)
-ratio6<-c(variable="PrivateClinic", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio6<-c(variable="PrivateClinic", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~HospitalPublico, ~elegibleili_num, design=subset, na.rm=T)
-ratio7<-c(variable="PublicHospital", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio7<-c(variable="PublicHospital", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~HospitalPrivado, ~elegibleili_num, design=subset, na.rm=T)
-ratio8<-c(variable="PrivateHospital", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio8<-c(variable="PrivateHospital", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~Antibiotico, ~elegibleili_num, design=subset, na.rm=T)
-ratio9<-c(variable="Antibiotic", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio9<-c(variable="Antibiotic", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~AntibioticoSelf, ~elegibleili_num, design=subset, na.rm=T)
-ratio10<-c(variable="AntibioticSelf", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio10<-c(variable="AntibioticSelf", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~BLactam, ~elegibleili_num, design=subset, na.rm=T)
-ratio11<-c(variable="BLactam", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio11<-c(variable="BLactam", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~Tetracyclins, ~elegibleili_num, design=subset, na.rm=T)
-ratio12<-c(variable="Tetracyclins", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio12<-c(variable="Tetracyclins", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~Sulfonamides, ~elegibleili_num, design=subset, na.rm=T)
-ratio13<-c(variable="Sulfonamides", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio13<-c(variable="Sulfonamides", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~Macrolides, ~elegibleili_num, design=subset, na.rm=T)
-ratio14<-c(variable="SoughtHealthCare", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio14<-c(variable="SoughtHealthCare", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 ```
 
 
 
 
 ```{r}
-PTam %>% filter(edad15=="Menor15", Period =="During COVID - <15 years" & elegibleili_num==1 & enfermedadaun==0) %>% 
+PTam %>% filter(edad15=="Menor15", Period2 =="During COVID - <15 years" & elegibleili_num==1 & enfermedadaun==0) %>% 
   count(elegibleili_num)
 
-subset <- subset( PTam_S, edad15=="Menor15" & Period =="During COVID - <15 years" & elegibleili_num==1 & enfermedadaun==0)
+subset <- subset( PTam_S, edad15=="Menor15" & Period2 =="During COVID - <15 years" & elegibleili_num==1 & enfermedadaun==0)
 
 ratio<-svyratio(~buscoayuda, ~elegibleili_num, design=subset, na.rm=T)
-ratio15<-c(variable="SoughtHealthCare", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio15<-c(variable="SoughtHealthCare", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~Publico, ~elegibleili_num, design=subset, na.rm=T)
-ratio16<-c(variable="AnyPublic", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio16<-c(variable="AnyPublic", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~FarmaciaTienda, ~elegibleili_num, design=subset, na.rm=T)
-ratio17<-c(variable="PharmacyCornerStore", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio17<-c(variable="PharmacyCornerStore", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~Tradicional, ~elegibleili_num, design=subset, na.rm=T)
-ratio18<-c(variable="TraditionalClinic", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio18<-c(variable="TraditionalClinic", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~ClinicaPublica, ~elegibleili_num, design=subset, na.rm=T)
-ratio19<-c(variable="PublicClinic", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio19<-c(variable="PublicClinic", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~ClinicaPrivada, ~elegibleili_num, design=subset, na.rm=T)
-ratio20<-c(variable="PrivateClinic", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio20<-c(variable="PrivateClinic", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~ClinicaSeguroSocial, ~elegibleili_num, design=subset, na.rm=T)
-ratio21<-c(variable="SocialSecurityClinic", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio21<-c(variable="SocialSecurityClinic", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~HospitalPublico, ~elegibleili_num, design=subset, na.rm=T)
-ratio22<-c(variable="PublicHospital", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio22<-c(variable="PublicHospital", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~HospitalPrivado, ~elegibleili_num, design=subset, na.rm=T)
-ratio23<-c(variable="PrivateHospital", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio23<-c(variable="PrivateHospital", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~Antibiotico, ~elegibleili_num, design=subset, na.rm=T)
-ratio24<-c(variable="Antibiotic", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio24<-c(variable="Antibiotic", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~AntibioticoSelf, ~elegibleili_num, design=subset, na.rm=T)
-ratio25<-c(variable="AntibioticSelf", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio25<-c(variable="AntibioticSelf", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~BLactam, ~elegibleili_num, design=subset, na.rm=T)
-ratio26<-c(variable="BLactams", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio26<-c(variable="BLactams", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~Tetracyclins, ~elegibleili_num, design=subset, na.rm=T)
-ratio27<-c(variable="Tetracyclins", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio27<-c(variable="Tetracyclins", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~Sulfonamides, ~elegibleili_num, design=subset, na.rm=T)
-ratio28<-c(variable="Sulfonamides", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio28<-c(variable="Sulfonamides", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~Macrolides, ~elegibleili_num, design=subset, na.rm=T)
-ratio29<-c(variable="Macrolides", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio29<-c(variable="Macrolides", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 ```
 
 
@@ -1626,7 +1626,7 @@ ILI <- bind_rows(ratio1, ratio2, ratio3, ratio4, ratio5, ratio6,
   dplyr::rename("CI_Low"=CI1, "CI_High"=CI2)
 
 ILI
-writexl::write_xlsx(ILI, "output/ILI_Ratios_BeforeDuringCOVID_Children.xlsx")
+#writexl::write_xlsx(ILI, "output/ILI_Ratios_BeforeDuringCOVID_Children.xlsx")
 ```
 
 
@@ -1634,106 +1634,106 @@ writexl::write_xlsx(ILI, "output/ILI_Ratios_BeforeDuringCOVID_Children.xlsx")
 ## + Diarrhea
 
 ```{r}
-PTam %>% filter(edad15=="Menor15", Period =="Before COVID - All ages" & elegiblediarrea=="Si" & enfermedadaun==0) %>%   count(elegiblediarrea)
+PTam %>% filter(edad15=="Menor15", Period2 =="Before COVID - All ages" & elegiblediarrea=="Si" & enfermedadaun==0) %>%   count(elegiblediarrea)
 
-subset <- subset( PTam_S, edad15=="Menor15" & Period =="Before COVID - All ages" & elegiblediarrea_num==1 & enfermedadaun==0)
+subset <- subset( PTam_S, edad15=="Menor15" & Period2 =="Before COVID - All ages" & elegiblediarrea_num==1 & enfermedadaun==0)
 
 ratio<-svyratio(~buscoayuda, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio1<-c(variable="SoughtHealthCare", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio1<-c(variable="SoughtHealthCare", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~Publico, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio2<-c(variable="AnyPublic", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio2<-c(variable="AnyPublic", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~FarmaciaTienda, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio3<-c(variable="PharmacyCornerStore", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio3<-c(variable="PharmacyCornerStore", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~Tradicional, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio4<-c(variable="TraditionalClinic", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio4<-c(variable="TraditionalClinic", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~ClinicaPublica, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio5<-c(variable="PublicClinic", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio5<-c(variable="PublicClinic", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~ClinicaPrivada, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio6<-c(variable="PrivateClinic", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio6<-c(variable="PrivateClinic", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~HospitalPublico, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio7<-c(variable="PublicHospital", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio7<-c(variable="PublicHospital", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~HospitalPrivado, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio8<-c(variable="PrivateHospital", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio8<-c(variable="PrivateHospital", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~Antibiotico, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio9<-c(variable="Antibiotic", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio9<-c(variable="Antibiotic", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~AntibioticoSelf, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio10<-c(variable="AntibioticSelf", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio10<-c(variable="AntibioticSelf", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~BLactam, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio11<-c(variable="BLactam", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio11<-c(variable="BLactam", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~Tetracyclins, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio12<-c(variable="Tetracyclins", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio12<-c(variable="Tetracyclins", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~Sulfonamides, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio13<-c(variable="Sulfonamides", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio13<-c(variable="Sulfonamides", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~Macrolides, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio14<-c(variable="Macrolides", age="<15 years", Period="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio14<-c(variable="Macrolides", age="<15 years", Period2="Before COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 ```
 
 ```{r}
-PTam %>% filter(edad15=="Menor15", Period =="During COVID - <15 years" & elegiblediarrea_num==1 & enfermedadaun==0) %>% 
+PTam %>% filter(edad15=="Menor15", Period2 =="During COVID - <15 years" & elegiblediarrea_num==1 & enfermedadaun==0) %>% 
   count(elegiblediarrea_num, AntibioticoClase_des, BLactam, Tetracyclins)
 
-subset <- subset(PTam_S, edad15=="Menor15" & Period =="During COVID - <15 years" & elegiblediarrea_num==1 & enfermedadaun==0)
+subset <- subset(PTam_S, edad15=="Menor15" & Period2 =="During COVID - <15 years" & elegiblediarrea_num==1 & enfermedadaun==0)
 
 ratio<-svyratio(~buscoayuda, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio15<-c(variable="SoughtHealthCare", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio15<-c(variable="SoughtHealthCare", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~Publico, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio16<-c(variable="AnyPublic", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio16<-c(variable="AnyPublic", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~FarmaciaTienda, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio17<-c(variable="PharmacyCornerStore", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio17<-c(variable="PharmacyCornerStore", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~Tradicional, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio18<-c(variable="TraditionalClinic", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio18<-c(variable="TraditionalClinic", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~ClinicaPublica, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio19<-c(variable="PublicClinic", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio19<-c(variable="PublicClinic", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~ClinicaPrivada, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio20<-c(variable="PrivateClinic", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio20<-c(variable="PrivateClinic", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~ClinicaSeguroSocial, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio21<-c(variable="SocialSecurityClinic", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio21<-c(variable="SocialSecurityClinic", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~HospitalPublico, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio22<-c(variable="PublicHospital", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio22<-c(variable="PublicHospital", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~HospitalPrivado, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio23<-c(variable="PrivateHospital", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio23<-c(variable="PrivateHospital", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~Antibiotico, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio24<-c(variable="Antibiotic", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio24<-c(variable="Antibiotic", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~AntibioticoSelf, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio25<-c(variable="AntibioticSelf", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio25<-c(variable="AntibioticSelf", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~BLactam, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio26<-c(variable="BLactam", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio26<-c(variable="BLactam", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~Tetracyclins, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio27<-c(variable="Tetracyclins", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio27<-c(variable="Tetracyclins", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~Sulfonamides, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio28<-c(variable="Sulfonamides", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio28<-c(variable="Sulfonamides", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~Macrolides, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio29<-c(variable="Macrolides", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio29<-c(variable="Macrolides", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 
 ratio<-svyratio(~Nitroimidazoles, ~elegiblediarrea_num, design=subset, na.rm=T)
-ratio30<-c(variable="Nitroimidazoles", age="<15 years", Period="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
+ratio30<-c(variable="Nitroimidazoles", age="<15 years", Period2="During COVID", estimate=round(ratio$ratio*100), CI=round(confint(ratio)*100))
 ```
 
 
@@ -1746,80 +1746,9 @@ Diarrhea <- bind_rows(ratio1, ratio2, ratio3, ratio4, ratio5, ratio6,
   dplyr::rename("CI_Low"=CI1, "CI_High"=CI2)
 
 Diarrhea
-writexl::write_xlsx(Diarrhea, "output/Diarrhea_Ratios_BeforeDuringCOVID_Children.xlsx")
+#writexl::write_xlsx(Diarrhea, "output/Diarrhea_Ratios_BeforeDuringCOVID_Children.xlsx")
 ```
 
-
-
-# 9. Graphical Abstract
-
-```{r}
-A <- Pneumo_before |> 
-  filter(variable %in% c("DidNotSoughtHealthCare", "AnyPublicFacility", "AnyPrivateFacility", "SocialSecurityClinic")) |> 
-  filter(age == "All ages") |> 
-  mutate(Syndrome = "Pneumonia")
-
-
-B <- ILI_before |> 
-  filter(variable %in% c("DidNotSoughtHealthCare", "AnyPublicFacility", "AnyPrivateFacility", "SocialSecurityClinic")) |> 
-  filter(age == "All ages") |> 
-  mutate(Syndrome = "Influenza-Like Illness")
-
-C <- Diarhea_before |> 
-  filter(variable %in% c("DidNotSoughtHealthCare", "AnyPublicFacility", "AnyPrivateFacility", "SocialSecurityClinic")) |> 
-  filter(age == "All ages") |> 
-  mutate(Syndrome = "Diarrhea")
-
-
-Table <- bind_rows(A,B,C) |> 
-  mutate(
-    estimate = as.numeric(estimate),
-    CI_Low = as.numeric(CI_Low),
-    CI_High = as.numeric(CI_High),
-    
-    CI_Low = case_when(
-    CI_Low>=0 ~ CI_Low,
-    CI_Low<0 ~ 0),
-    
-    CI_High = case_when(
-    CI_High<=100 ~ CI_High,
-    CI_High>100 ~ 100),
-    
-    variable = case_when(
-      variable=="DidNotSoughtHealthCare" ~ "Did not seek healthcare",
-      variable=="AnyPrivateFacility" ~ "Private facility",
-      variable=="SocialSecurityClinic" ~ "Social security facility",
-      variable=="AnyPublicFacility" ~ "Public facility"))
-
-
-Table$variable <- factor(Table$variable, 
-                         levels = c("Did not seek healthcare", "Private facility", "Social security facility", "Public facility"),
-                         labels = c("Did not seek healthcare", "Private facility", "Social security facility", "Public facility"))
-
-Table$Syndrome<- factor(Table$Syndrome,
-                        levels = c("Pneumonia", "Influenza-Like Illness", "Diarrhea"),
-                        labels = c("Pneumonia", "Influenza-Like Illness", "Diarrhea"))
-
-Table
-```
-
-
-
-```{r}
-ggplot(Table)+
-  geom_col(aes(x=Syndrome, y=estimate, fill=variable, group=variable), color = "black", position="dodge")+
-  geom_linerange(aes(x=Syndrome, y=estimate, ymin=CI_Low, ymax = CI_High, group=variable), position=position_dodge2(width = 0.9, padding = 0.5)) +
-  scale_fill_manual(values = c("#DADAEB", "#9E9AC8", "#6A51A3", "#4a3872")) +
-  labs(x="Acute infectious syndrome", fill="Healthcare source", y="Healthcare-seeking prevalence (95% CI)") +
-  theme_light()
-```
-
-Healthcare-seeking for acute infectious syndromes, November 2019-March 2020, catchment area of Hospital Regional de Occidente, Guatemala
-
-
-```{r}
-
-```
 
 
 
